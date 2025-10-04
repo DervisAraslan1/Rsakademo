@@ -8,32 +8,38 @@ const adminCategoryController = {
     // Kategori listesi
     index: async (req, res) => {
         try {
+            const showDeleted = req.query.showDeleted === '1';
+
+            // Süper admin ise ve showDeleted aktifse visible: 0, değilse visible: 1
+            let whereCondition = {};
+            if (req.session.admin.role === 'super_admin' && showDeleted) {
+                whereCondition.visible = 0;
+            } else {
+                whereCondition.visible = 1;
+            }
+
             const categories = await Category.findAll({
-                where: { visible: 1 },
-                include: [
-                    {
-                        model: Product,
-                        as: 'products',
-                        required: false,
-                        where: { visible: 1 }
-                    },
-                    {
-                        model: Category,
-                        as: 'parent',
-                        required: false,
-                        attributes: ['id', 'name']
-                    }
-                ],
+                where: whereCondition,
+                include: [{
+                    model: Category,
+                    as: 'parent',
+                    attributes: ['id', 'name']
+                }],
                 order: [['name', 'ASC']]
             });
 
-            const categoriesWithCount = categories.map(cat => {
-                const categoryData = cat.toJSON();
-                categoryData.productCount = cat.products ? cat.products.length : 0;
-                return categoryData;
-            });
+            // Her kategori için ürün sayısını hesapla
+            for (let category of categories) {
+                const productCount = await Product.count({
+                    include: [{
+                        model: Category,
+                        as: 'categories',
+                        where: { id: category.id }
+                    }]
+                });
+                category.productCount = productCount;
+            }
 
-            // Success/error mesajları
             let success = null;
             let error = null;
 
@@ -43,10 +49,10 @@ const adminCategoryController = {
             if (req.query.error) {
                 const errors = {
                     'notfound': 'Kategori bulunamadı',
-                    'delete': 'Kategori kaldırılırken hata oluştu',
+                    'delete': 'Kategori silinirken hata oluştu',
                     'create': 'Kategori oluşturulurken hata oluştu',
                     'update': 'Kategori güncellenirken hata oluştu',
-                    'circular': 'Döngüsel referans oluşturulamaz!'
+                    'restore': 'Kategori geri yüklenirken hata oluştu'
                 };
                 error = errors[req.query.error] || 'Bir hata oluştu';
             }
@@ -55,7 +61,8 @@ const adminCategoryController = {
                 title: 'Kategori Yönetimi',
                 layout: 'admin/layout',
                 currentPage: 'categories',
-                categories: categoriesWithCount,
+                categories,
+                showDeleted,
                 success,
                 error,
                 admin: req.session.admin
@@ -63,13 +70,7 @@ const adminCategoryController = {
 
         } catch (error) {
             console.error('Admin categories index error:', error);
-            res.status(500).render('admin/error', {
-                title: 'Hata',
-                layout: 'admin/layout',
-                currentPage: 'categories',
-                message: 'Kategoriler yüklenirken hata oluştu',
-                admin: req.session.admin
-            });
+            res.status(500).send('Kategoriler yüklenirken hata oluştu');
         }
     },
 
@@ -449,6 +450,31 @@ const adminCategoryController = {
         } catch (error) {
             console.error('Admin category set parent error:', error);
             res.redirect('/admin/categories?error=update');
+        }
+    },
+
+    restore: async (req, res) => {
+        try {
+            const categoryId = req.params.id;
+
+            const category = await Category.findByPk(categoryId);
+            if (!category) {
+                return res.redirect('/admin/categories?error=notfound');
+            }
+
+            const oldValues = category.toJSON();
+
+            // Visible = 1 yap (geri yükle)
+            await category.update({ visible: 1 });
+
+            // Log kaydı
+            await Logs.logAction(Logs.ACTIONS.RESTORE, 'categories', category.id, oldValues, { visible: 1 }, req);
+
+            res.redirect('/admin/categories?success=' + encodeURIComponent('Kategori başarıyla geri yüklendi!'));
+
+        } catch (error) {
+            console.error('Admin category restore error:', error);
+            res.redirect('/admin/categories?error=restore');
         }
     }
 

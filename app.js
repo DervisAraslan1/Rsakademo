@@ -17,6 +17,7 @@ const productRoutes = require('./src/routes/products');
 const categoryRoutes = require('./src/routes/categories');
 const adminRoutes = require('./src/routes/admin');
 const apiRoutes = require('./src/routes/api');
+const maintenanceMode = require('./src/middleware/maintenanceMode');
 
 // Initialize Express
 const app = express();
@@ -104,7 +105,7 @@ app.use(async (req, res, next) => {
         next();
     }
 });
-
+app.use(maintenanceMode);
 // Routes
 app.use('/', indexRoutes);
 app.use('/products', productRoutes);

@@ -80,8 +80,6 @@ Logs.ACTIONS = {
     LOGOUT: 'LOGOUT'
 };
 
-// Detaylı açıklama metodu
-// Detaylı açıklama metodu
 Logs.prototype.getDescription = function () {
     const actionTexts = {
         'CREATE': 'oluşturdu',
@@ -100,10 +98,9 @@ Logs.prototype.getDescription = function () {
     };
 
     const action = actionTexts[this.action] || this.action;
-    const table = tableTexts[this.table_name] || 'kaydı';  // ✅ this.table değil this.table_name
+    const table = tableTexts[this.table_name] || 'kaydı';
     const adminName = this.admin_user || 'Admin';
 
-    // Kayıt adını al
     let recordName = '';
     if (this.new_values) {
         try {
@@ -119,10 +116,10 @@ Logs.prototype.getDescription = function () {
     if (recordName) {
         return `${adminName}, ${recordName} ${table} ${action}`;
     } else {
-        return `${adminName} bir ${this.table_name || 'kayıt'} ${action}`;  // ✅ Fallback
+        return `${adminName} bir ${this.table_name || 'kayıt'} ${action}`;
     }
 };
-// Zaman farkı hesaplama
+
 Logs.prototype.getTimeAgo = function () {
     if (!this.createdAt) return 'Bilinmeyen zaman';
 

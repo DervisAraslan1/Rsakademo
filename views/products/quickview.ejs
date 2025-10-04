@@ -1,0 +1,1124 @@
+<!-- Quick View Modal -->
+<div class="quick-view-overlay" id="quickViewModal" onclick="closeQuickView(event)">
+  <div class="quick-view-modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeQuickView()">&times;</button>
+
+    <div class="modal-content">
+      <div class="modal-loading">
+        <div class="spinner"></div>
+        <p>Yükleniyor...</p>
+      </div>
+
+      <div class="modal-body" style="display: none;">
+        <div class="modal-gallery">
+          <div class="main-image">
+            <img id="modalMainImage" src="" alt="">
+          </div>
+          <div class="thumbnail-wrapper">
+            <div class="thumbnail-images" id="modalThumbnails"></div>
+          </div>
+        </div>
+
+        <div class="modal-info">
+          <div class="modal-header">
+            <div class="product-category-badge" id="modalCategory"></div>
+            <h2 class="product-name" id="modalName"></h2>
+          </div>
+
+          <div class="product-price-section">
+            <div class="product-price" id="modalPrice"></div>
+          </div>
+
+          <div class="product-description">
+            <h3>Ürün Açıklaması</h3>
+            <div id="modalDescription"></div>
+          </div>
+
+          <div class="product-specs" id="modalSpecs"></div>
+
+          <div class="modal-actions">
+            <button class="btn-primary btn-large" id="modalViewDetails">
+              Detaylı İncele
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+            <button class="btn-favorite-modal" id="modalFavoriteBtn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <span>Favorilere Ekle</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="imageLightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+  <button class="lightbox-nav prev" onclick="event.stopPropagation(); navigateLightbox(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+  <img id="lightboxImage" src="" alt="" onclick="event.stopPropagation()">
+  <button class="lightbox-nav next" onclick="event.stopPropagation(); navigateLightbox(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<style>
+  .quick-view-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .quick-view-overlay.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .quick-view-modal {
+    background: white;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 1100px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px) scale(0.95);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.05);
+    border: none;
+    font-size: 28px;
+    color: var(--primary-color);
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .modal-close:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: rotate(90deg);
+  }
+
+  .modal-content {
+    padding: 48px;
+  }
+
+  .modal-loading {
+    text-align: center;
+    padding: 80px 40px;
+  }
+
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid var(--border-color);
+    border-top-color: var(--accent-color);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  .modal-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+  }
+
+  .modal-gallery {
+    position: sticky;
+    top: 0;
+    height: fit-content;
+  }
+
+  .main-image {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    position: relative;
+  }
+
+  .main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .image-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 5;
+    opacity: 0;
+  }
+
+  .modal-gallery:hover .image-nav-btn {
+    opacity: 1;
+  }
+
+  .image-nav-btn:hover {
+    background: var(--accent-color);
+    color: white;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .image-nav-btn.prev {
+    left: 16px;
+  }
+
+  .image-nav-btn.next {
+    right: 16px;
+  }
+
+  .image-nav-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .thumbnail-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .thumbnail-images {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE/Edge */
+  }
+
+  .thumbnail-images::-webkit-scrollbar {
+    display: none;
+    /* Chrome/Safari */
+  }
+
+  .thumbnail {
+    flex: 0 0 calc(25% - 9px);
+    /* 4'lü grid için */
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+  }
+
+  .thumb-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    z-index: 5;
+  }
+
+  .thumbnail-wrapper.has-overflow .thumb-nav-btn {
+    display: flex;
+  }
+
+  .thumb-nav-btn:hover {
+    background: var(--accent-color);
+    color: white;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .thumb-nav-btn.prev {
+    left: -12px;
+  }
+
+  .thumb-nav-btn.next {
+    right: -12px;
+  }
+
+  .thumb-nav-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .thumbnail:hover {
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+  }
+
+  .thumbnail.active {
+    border-color: var(--accent-color);
+    box-shadow: 0 4px 12px rgba(200, 183, 156, 0.3);
+  }
+
+  .modal-info {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .modal-header {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 24px;
+  }
+
+  .product-category-badge {
+    display: inline-block;
+    background: rgba(200, 183, 156, 0.15);
+    color: var(--accent-color);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+
+  .product-name {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-color);
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .product-price-section {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .product-price {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent-color);
+  }
+
+  .product-description h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .product-description div {
+    color: var(--text-muted);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+
+  .product-specs {
+    display: grid;
+    gap: 12px;
+  }
+
+  .spec-item {
+    display: flex;
+    padding: 14px;
+    background: #f8f9fa;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent-color);
+  }
+
+  .spec-label {
+    font-weight: 600;
+    color: var(--primary-color);
+    min-width: 120px;
+    font-size: 14px;
+  }
+
+  .spec-value {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(200, 183, 156, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(200, 183, 156, 0.4);
+  }
+
+  .btn-favorite-modal {
+    background: white;
+    color: var(--primary-color);
+    border: 2px solid var(--border-color);
+    padding: 16px 24px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .btn-favorite-modal:hover {
+    border-color: var(--favorite-color);
+    color: var(--favorite-color);
+    background: rgba(239, 68, 68, 0.05);
+  }
+
+  .btn-favorite-modal.active {
+    background: var(--favorite-color);
+    color: white;
+    border-color: var(--favorite-color);
+  }
+
+  .btn-favorite-modal svg {
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-favorite-modal.active svg {
+    fill: currentColor;
+  }
+
+  @media (max-width: 968px) {
+    .quick-view-overlay {
+      padding: 0;
+      align-items: flex-end;
+    }
+
+    .quick-view-modal {
+      max-height: 95vh;
+      border-radius: 16px 16px 0 0;
+      margin-top: auto;
+    }
+
+    .modal-content {
+      padding: 24px;
+    }
+
+    .modal-close {
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      font-size: 24px;
+    }
+
+    .modal-body {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .modal-gallery {
+      position: relative;
+    }
+
+    .image-nav-btn {
+      width: 36px;
+      height: 36px;
+      opacity: 1;
+    }
+
+    .image-nav-btn.prev {
+      left: 12px;
+    }
+
+    .image-nav-btn.next {
+      right: 12px;
+    }
+
+    .thumb-nav-btn {
+      width: 28px;
+      height: 28px;
+    }
+
+    .thumbnail-images {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .product-name {
+      font-size: 22px;
+    }
+
+    .product-price {
+      font-size: 26px;
+    }
+
+    .product-category-badge {
+      font-size: 11px;
+      padding: 5px 12px;
+    }
+
+    .spec-item {
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px;
+    }
+
+    .spec-label {
+      min-width: auto;
+      font-size: 13px;
+    }
+
+    .spec-value {
+      font-size: 13px;
+    }
+
+    .modal-actions {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .btn-primary,
+    .btn-favorite-modal {
+      padding: 14px 24px;
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .thumbnail {
+      flex: 0 0 calc(33.333% - 8px);
+      /* 3'lü grid için */
+    }
+
+    .modal-content {
+      padding: 20px;
+    }
+
+    .image-nav-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    .image-nav-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .thumbnail-images {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .product-name {
+      font-size: 20px;
+    }
+
+    .product-price {
+      font-size: 24px;
+    }
+
+    .btn-favorite-modal span {
+      display: none;
+    }
+
+    .btn-primary {
+      font-size: 13px;
+      padding: 12px 20px;
+    }
+
+    .btn-primary svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  /* Lightbox Styles */
+  .lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .lightbox.active {
+    display: flex;
+  }
+
+  .lightbox img {
+    max-width: 90%;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10001;
+  }
+
+  .lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(90deg);
+  }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10001;
+  }
+
+  .lightbox-nav:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .lightbox-nav.prev {
+    left: 30px;
+  }
+
+  .lightbox-nav.next {
+    right: 30px;
+  }
+
+  .lightbox-nav svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .lightbox-counter {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .main-image {
+    cursor: zoom-in;
+  }
+
+  @media (max-width: 640px) {
+    .lightbox img {
+      max-width: 95%;
+      max-height: 80vh;
+    }
+
+    .lightbox-close {
+      top: 15px;
+      right: 15px;
+      width: 40px;
+      height: 40px;
+      font-size: 28px;
+    }
+
+    .lightbox-nav {
+      width: 40px;
+      height: 40px;
+    }
+
+    .lightbox-nav.prev {
+      left: 15px;
+    }
+
+    .lightbox-nav.next {
+      right: 15px;
+    }
+
+    .lightbox-nav svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+</style>
+
+<script>
+  let currentImageIndex = 0;
+  let productImages = [];
+
+  async function quickView(productId) {
+    const modal = document.getElementById('quickViewModal');
+    const loading = modal.querySelector('.modal-loading');
+    const body = modal.querySelector('.modal-body');
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    loading.style.display = 'block';
+    body.style.display = 'none';
+
+    try {
+      const response = await fetch(`/products/api/quick-view/${productId}`);
+      const data = await response.json();
+
+      if (data.success && data.product) {
+        const product = data.product;
+
+        let productImage = (window.settings?.default_product_image && window.settings.default_product_image.trim()) ?
+          window.settings.default_product_image :
+          'https://via.placeholder.com/600x600/c8b79c/FFFFFF?text=Resim+Yok';
+
+        if (product.images) {
+          if (typeof product.images === 'string' && product.images.trim()) {
+            try {
+              const parsed = JSON.parse(product.images);
+              if (Array.isArray(parsed) && parsed.length > 0 && parsed[0] && parsed[0].trim()) {
+                productImage = parsed[0];
+              }
+            } catch (e) {
+              productImage = product.images;
+            }
+          } else if (Array.isArray(product.images) && product.images.length > 0 && product.images[0] && product.images[0].trim()) {
+            productImage = product.images[0];
+          }
+        }
+
+        productImages = [];
+        if (product.images) {
+          if (typeof product.images === 'string' && product.images.trim()) {
+            try {
+              const parsed = JSON.parse(product.images);
+              productImages = parsed.filter(img => img && img.trim());
+            } catch (e) {
+              productImages = [product.images];
+            }
+          } else if (Array.isArray(product.images)) {
+            productImages = product.images.filter(img => img && img.trim());
+          }
+        }
+
+        if (productImages.length === 0) {
+          productImages = [productImage];
+        }
+
+        currentImageIndex = 0;
+
+        const mainImageDiv = modal.querySelector('.main-image');
+        mainImageDiv.innerHTML = `
+        <img id="modalMainImage" src="${productImages[0]}" alt="${product.name}" onclick="openLightbox(${currentImageIndex})">
+        ${productImages.length > 1 ? `
+          <button class="image-nav-btn prev" onclick="event.stopPropagation(); navigateImage(-1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button class="image-nav-btn next" onclick="event.stopPropagation(); navigateImage(1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        ` : ''}
+      `;
+
+        const thumbnailsContainer = document.getElementById('modalThumbnails');
+        const thumbnailWrapper = thumbnailsContainer.parentElement;
+
+        thumbnailsContainer.innerHTML = '';
+
+        if (productImages.length > 1) {
+          productImages.forEach((img, index) => {
+            const thumb = document.createElement('div');
+            thumb.className = 'thumbnail' + (index === 0 ? ' active' : '');
+            thumb.innerHTML = `<img src="${img}" alt="Thumbnail ${index + 1}">`;
+            thumb.onclick = () => selectImage(index);
+            thumbnailsContainer.appendChild(thumb);
+          });
+
+          if (productImages.length > 4) {
+            thumbnailWrapper.classList.add('has-overflow');
+
+            if (!thumbnailWrapper.querySelector('.thumb-nav-btn')) {
+              const prevBtn = document.createElement('button');
+              prevBtn.className = 'thumb-nav-btn prev';
+              prevBtn.onclick = () => scrollThumbnails(-1);
+              prevBtn.innerHTML = `
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            `;
+
+              const nextBtn = document.createElement('button');
+              nextBtn.className = 'thumb-nav-btn next';
+              nextBtn.onclick = () => scrollThumbnails(1);
+              nextBtn.innerHTML = `
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            `;
+
+              thumbnailWrapper.insertBefore(prevBtn, thumbnailsContainer);
+              thumbnailWrapper.appendChild(nextBtn);
+            }
+          } else {
+            thumbnailWrapper.classList.remove('has-overflow');
+            thumbnailWrapper.querySelectorAll('.thumb-nav-btn').forEach(btn => btn.remove());
+          }
+        }
+
+        document.getElementById('modalCategory').textContent =
+          product.categories && product.categories[0] ? product.categories[0].name : 'Genel';
+        document.getElementById('modalName').textContent = product.name;
+
+        if (product.price) {
+          document.getElementById('modalPrice').textContent =
+            '₺' + parseFloat(product.price).toLocaleString('tr-TR', {
+              minimumFractionDigits: 2
+            });
+        } else {
+          document.getElementById('modalPrice').textContent = 'Fiyat Bilgisi Yok';
+        }
+
+        document.getElementById('modalDescription').textContent =
+          product.description || 'Açıklama bulunmamaktadır.';
+
+        const specsContainer = document.getElementById('modalSpecs');
+        specsContainer.innerHTML = '';
+
+        if (product.material || product.color || product.dimensions) {
+          const specsHTML = [];
+
+          if (product.material) {
+            specsHTML.push(`
+            <div class="spec-item">
+              <span class="spec-label">Malzeme:</span>
+              <span class="spec-value">${product.material}</span>
+            </div>
+          `);
+          }
+
+          if (product.color) {
+            specsHTML.push(`
+            <div class="spec-item">
+              <span class="spec-label">Renk:</span>
+              <span class="spec-value">${product.color}</span>
+            </div>
+          `);
+          }
+
+          if (product.dimensions) {
+            const dims = product.dimensions.replace(' cm', '').split(' x ').map(d => d.trim());
+
+            if (dims[0]) {
+              specsHTML.push(`
+              <div class="spec-item">
+                <span class="spec-label">Genişlik:</span>
+                <span class="spec-value">${dims[0]} cm</span>
+              </div>
+            `);
+            }
+
+            if (dims[1]) {
+              specsHTML.push(`
+              <div class="spec-item">
+                <span class="spec-label">Yükseklik:</span>
+                <span class="spec-value">${dims[1]} cm</span>
+              </div>
+            `);
+            }
+
+            if (dims[2]) {
+              specsHTML.push(`
+              <div class="spec-item">
+                <span class="spec-label">Derinlik:</span>
+                <span class="spec-value">${dims[2]} cm</span>
+              </div>
+            `);
+            }
+          }
+
+          specsContainer.innerHTML = specsHTML.join('');
+        }
+
+        document.getElementById('modalViewDetails').onclick = () => {
+          window.location.href = `/products/${product.slug}`;
+        };
+
+        updateFavoriteButton(product.id);
+
+        loading.style.display = 'none';
+        body.style.display = 'grid';
+
+      } else {
+        throw new Error('Ürün bilgileri alınamadı');
+      }
+
+    } catch (error) {
+      console.error('Quick view error:', error);
+      showNotification('Ürün detayları yüklenirken hata oluştu', 'error');
+      closeQuickView();
+    }
+  }
+
+  function navigateImage(direction) {
+    currentImageIndex += direction;
+    if (currentImageIndex < 0) currentImageIndex = productImages.length - 1;
+    if (currentImageIndex >= productImages.length) currentImageIndex = 0;
+    updateMainImage();
+  }
+
+  function selectImage(index) {
+    currentImageIndex = index;
+    updateMainImage();
+  }
+
+  function updateMainImage() {
+    const mainImg = document.getElementById('modalMainImage');
+    mainImg.src = productImages[currentImageIndex];
+    mainImg.onclick = () => openLightbox(currentImageIndex);
+
+    document.querySelectorAll('.thumbnail').forEach((t, i) => {
+      t.classList.toggle('active', i === currentImageIndex);
+    });
+  }
+
+  function scrollThumbnails(direction) {
+    const container = document.getElementById('modalThumbnails');
+    const thumbnail = container.querySelector('.thumbnail');
+    const thumbnailWidth = thumbnail ? thumbnail.offsetWidth : 100;
+    const gap = 12;
+    const scrollAmount = (thumbnailWidth + gap) * 2;
+
+    container.scrollBy({
+      left: scrollAmount * direction,
+      behavior: 'smooth'
+    });
+  }
+
+  function openLightbox(index) {
+    currentImageIndex = index;
+    const lightbox = document.getElementById('imageLightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const counter = document.getElementById('lightboxCounter');
+
+    lightboxImage.src = productImages[currentImageIndex];
+    counter.textContent = `${currentImageIndex + 1} / ${productImages.length}`;
+
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    const lightbox = document.getElementById('imageLightbox');
+    lightbox.classList.remove('active');
+
+    const modal = document.getElementById('quickViewModal');
+    if (modal.classList.contains('active')) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+  }
+
+  function navigateLightbox(direction) {
+    currentImageIndex += direction;
+    if (currentImageIndex < 0) currentImageIndex = productImages.length - 1;
+    if (currentImageIndex >= productImages.length) currentImageIndex = 0;
+
+    const lightboxImage = document.getElementById('lightboxImage');
+    const counter = document.getElementById('lightboxCounter');
+
+    lightboxImage.src = productImages[currentImageIndex];
+    counter.textContent = `${currentImageIndex + 1} / ${productImages.length}`;
+
+    updateMainImage();
+  }
+
+  function updateFavoriteButton(productId) {
+    const favoriteBtn = document.getElementById('modalFavoriteBtn');
+    const isFavorite = favorites.includes(productId);
+
+    favoriteBtn.classList.toggle('active', isFavorite);
+    favoriteBtn.innerHTML = `
+    <svg width="22" height="22" viewBox="0 0 24 24" ${isFavorite ? 'fill="currentColor"' : 'fill="none"'} stroke="currentColor" stroke-width="2">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+    <span>${isFavorite ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}</span>
+  `;
+
+    favoriteBtn.onclick = (e) => {
+      e.stopPropagation();
+      toggleFavorite(productId, favoriteBtn);
+      updateFavoriteButton(productId);
+    };
+  }
+
+  function closeQuickView(event) {
+    if (event && event.target !== event.currentTarget) return;
+    const modal = document.getElementById('quickViewModal');
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+    currentImageIndex = 0;
+    productImages = [];
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const lightbox = document.getElementById('imageLightbox');
+    const modal = document.getElementById('quickViewModal');
+
+    if (lightbox && lightbox.classList.contains('active')) {
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        navigateLightbox(-1);
+      } else if (e.key === 'ArrowRight') {
+        navigateLightbox(1);
+      }
+    } else if (modal.classList.contains('active')) {
+      if (e.key === 'Escape') {
+        closeQuickView();
+      } else if (e.key === 'ArrowLeft') {
+        navigateImage(-1);
+      } else if (e.key === 'ArrowRight') {
+        navigateImage(1);
+      }
+    }
+  });
+</script>

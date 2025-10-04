@@ -110,7 +110,6 @@ const adminController = {
         }
     },
 
-    // Dashboard
     dashboard: async (req, res) => {
         try {
             const totalProducts = await Product.count({ where: { visible: 1 } });
@@ -131,19 +130,25 @@ const adminController = {
                 }
             });
 
+            // Admin kullanıcı adını kullan
+            const currentUsername = req.session.admin.username;
+
             const weeklyUpdates = await Logs.count({
                 where: {
                     action: Logs.ACTIONS.UPDATE,
+                    admin_user: currentUsername, // username ile filtrele
                     createdAt: {
                         [Op.gte]: weekStart
                     }
                 }
             });
 
+            // Sadece kendi loglarını getir
             const recentLogs = await Logs.findAll({
                 limit: 10,
                 order: [['createdAt', 'DESC']],
                 where: {
+                    admin_user: currentUsername, // username ile filtrele
                     action: {
                         [Op.in]: [
                             Logs.ACTIONS.CREATE,
@@ -160,6 +165,8 @@ const adminController = {
                 settings[setting.key] = setting.value;
             });
 
+            const monthlyViews = await Settings.getSetting('monthly_visits', '0');
+
             res.render('admin/dashboard', {
                 title: `Dashboard - ${settings.site_name || 'Mobilya Dünyası'} Admin`,
                 layout: 'admin/layout',
@@ -172,20 +179,14 @@ const adminController = {
                     featuredProducts,
                     weeklyNewProducts,
                     weeklyUpdates,
-                    monthlyViews: 0
+                    monthlyViews: parseInt(monthlyViews)
                 },
                 recentLogs
             });
 
         } catch (error) {
             console.error('Admin dashboard error:', error);
-            res.status(500).render('admin/error', {
-                title: 'Hata',
-                layout: 'admin/layout',
-                currentPage: 'dashboard',
-                message: 'Dashboard yüklenirken hata oluştu',
-                admin: req.session.admin
-            });
+            res.status(500).send('Dashboard yüklenirken hata oluştu');
         }
     }
 };

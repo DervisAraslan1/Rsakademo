@@ -1,0 +1,589 @@
+<!-- views/products/index.ejs -->
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle %> - <%= settings?.site_name || 'RSAKA' %></title>
+  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Mulish', sans-serif;
+      color: #2c2c2c;
+      background: #fafafa;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 30px 0;
+      margin-bottom: 40px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: 2px;
+    }
+
+    .logo img {
+      max-height: 60px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .main-content {
+      display: flex;
+      gap: 50px;
+      margin-bottom: 60px;
+    }
+
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .menu-section {
+      margin-bottom: 40px;
+    }
+
+    .menu-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #999;
+      letter-spacing: 1.5px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+
+    .menu-list {
+      list-style: none;
+    }
+
+    .menu-item {
+      margin-bottom: 4px;
+    }
+
+    .menu-item a {
+      color: #4a4a4a;
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      line-height: 2.2;
+      display: block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    .menu-item a:hover {
+      color: #c8b79c;
+      background: #f5f5f5;
+      padding-left: 16px;
+    }
+
+    .menu-item a.active {
+      color: #c8b79c;
+      background: #f9f7f4;
+      font-weight: 600;
+      border-left: 3px solid #c8b79c;
+      padding-left: 16px;
+    }
+
+    .products-section {
+      flex: 1;
+    }
+
+    .products-header {
+      margin-bottom: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e8e8e8;
+    }
+
+    .products-header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: 1px;
+    }
+
+    .products-count {
+      color: #888;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 30px;
+      margin-bottom: 50px;
+    }
+
+    .product-card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .product-card:hover {
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+      transform: translateY(-8px);
+    }
+
+    .product-image-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      overflow: hidden;
+      background: #f8f8f8;
+    }
+
+    .product-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .product-card:hover .product-image {
+      transform: scale(1.08);
+    }
+
+    .product-buttons {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateX(10px);
+      transition: all 0.3s ease;
+    }
+
+    .product-card:hover .product-buttons {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-icon:hover {
+      background: #c8b79c;
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    .product-info {
+      padding: 20px;
+    }
+
+    .product-title {
+      font-size: 16px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      line-height: 1.4;
+      min-height: 44px;
+    }
+
+    .product-title a {
+      color: #2c2c2c;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .product-title a:hover {
+      color: #c8b79c;
+    }
+
+    .product-category {
+      color: #888;
+      font-size: 12px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+
+    .product-price {
+      font-size: 22px;
+      font-weight: 700;
+      color: #c8b79c;
+      margin-bottom: 16px;
+    }
+
+    .btn-add-cart {
+      background: linear-gradient(135deg, #c8b79c 0%, #b9a589 100%);
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      width: 100%;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(200, 183, 156, 0.3);
+    }
+
+    .btn-add-cart:hover {
+      background: linear-gradient(135deg, #b9a589 0%, #aa9678 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(200, 183, 156, 0.4);
+    }
+
+    .btn-add-cart:active {
+      transform: translateY(0);
+    }
+
+    .load-more-section {
+      text-align: center;
+      margin: 60px 0;
+    }
+
+    .btn-load-more {
+      background: linear-gradient(135deg, #c8b79c 0%, #b9a589 100%);
+      color: white;
+      border: none;
+      padding: 18px 50px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      transition: all 0.3s ease;
+      border-radius: 50px;
+      box-shadow: 0 6px 20px rgba(200, 183, 156, 0.3);
+    }
+
+    .btn-load-more:hover {
+      background: linear-gradient(135deg, #b9a589 0%, #aa9678 100%);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(200, 183, 156, 0.4);
+    }
+
+    .btn-load-more:disabled {
+      background: #ddd;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 30px;
+      font-size: 14px;
+      color: #888;
+      font-weight: 500;
+    }
+
+    .loading.active {
+      display: block;
+    }
+
+    .loading::after {
+      content: '...';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+
+      0%,
+      20% {
+        content: '.';
+      }
+
+      40% {
+        content: '..';
+      }
+
+      60%,
+      100% {
+        content: '...';
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 20px;
+      }
+
+      .main-content {
+        flex-direction: column;
+        gap: 30px;
+      }
+
+      .sidebar {
+        width: 100%;
+        position: relative;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+      }
+
+      .products-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .products-header h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <a href="/">
+          <% if (settings?.site_logo) { %>
+          <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'RSAKA' %>">
+          <% } else { %>
+          <%= settings?.site_name || 'RSAKA' %>
+          <% } %>
+        </a>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <aside class="sidebar">
+        <div class="menu-section">
+          <h3 class="menu-section-title">Kategoriler</h3>
+          <ul class="menu-list">
+            <li class="menu-item">
+              <a href="/products" <%= !currentCategory ? 'class="active"' : '' %>>Tüm Ürünler</a>
+            </li>
+
+            <% if (categories && categories.length > 0) { %>
+            <% categories.forEach(category => { %>
+            <li class="menu-item">
+              <a href="/categories/<%= category.slug %>" <%= currentCategory === category.slug ? 'class="active"' : '' %>>
+                <%= category.name %>
+              </a>
+            </li>
+            <% }) %>
+            <% } %>
+          </ul>
+        </div>
+
+        <div class="menu-section">
+          <h3 class="menu-section-title">Hesap</h3>
+          <ul class="menu-list">
+            <li class="menu-item"><a href="/about">Hakkımızda</a></li>
+            <li class="menu-item"><a href="/account">Hesabım</a></li>
+            <li class="menu-item"><a href="/cart">Sepet</a></li>
+            <li class="menu-item"><a href="/favorites">Favoriler</a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="products-section">
+        <div class="products-header">
+          <h1><%= pageTitle %></h1>
+          <span class="products-count"><%= totalProducts %> ürün</span>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+          <% products.forEach(product => { %>
+          <div class="product-card">
+            <div class="product-image-wrapper">
+              <img src="<%= product.images && product.images[0] ? product.images[0] : (settings?.default_product_image || '/images/placeholder.jpg') %>" alt="<%= product.name %>" class="product-image">
+
+              <div class="product-buttons">
+                <button class="btn-icon" onclick="addToFavorites(<%= product.id %>)" title="Favorilere Ekle">♥</button>
+                <button class="btn-icon" onclick="quickView(<%= product.id %>)" title="Hızlı Görünüm">👁</button>
+              </div>
+            </div>
+
+            <div class="product-info">
+              <h3 class="product-title">
+                <a href="/products/<%= product.slug %>"><%= product.name %></a>
+              </h3>
+
+              <div class="product-category">
+                <%= product.categories && product.categories[0] ? product.categories[0].name : 'Kategori' %>
+              </div>
+
+              <% if (product.price) { %>
+              <div class="product-price">
+                ₺<%= parseFloat(product.price).toLocaleString('tr-TR', {minimumFractionDigits: 2}) %>
+              </div>
+              <% } %>
+
+              <button class="btn-add-cart" onclick="addToCart(<%= product.id %>)">
+                Sepete Ekle
+              </button>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+
+        <div class="loading" id="loadingIndicator">Yükleniyor</div>
+
+        <% if (hasMore) { %>
+        <div class="load-more-section">
+          <button class="btn-load-more" id="loadMoreBtn" onclick="loadMore()">
+            Daha Fazla Yükle
+          </button>
+        </div>
+        <% } %>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let currentPage = <%= currentPage %>;
+    const totalPages = <%= totalPages %>;
+    const categorySlug = '<%= currentCategory || "" %>';
+    let isLoading = false;
+
+    async function loadMore() {
+      if (isLoading || currentPage >= totalPages) return;
+
+      isLoading = true;
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      const loadingIndicator = document.getElementById('loadingIndicator');
+
+      loadMoreBtn.disabled = true;
+      loadingIndicator.classList.add('active');
+
+      try {
+        const url = categorySlug ?
+          `/categories/api/${categorySlug}/load-more?page=${currentPage + 1}` :
+          `/products/api/load-more?page=${currentPage + 1}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.products && data.products.length > 0) {
+          const productsGrid = document.getElementById('productsGrid');
+
+          data.products.forEach(product => {
+            const productCard = createProductCard(product);
+            productsGrid.insertAdjacentHTML('beforeend', productCard);
+          });
+
+          currentPage = data.currentPage;
+
+          if (!data.hasMore) {
+            loadMoreBtn.style.display = 'none';
+          }
+        }
+      } catch (error) {
+        console.error('Ürünler yüklenirken hata:', error);
+        alert('Ürünler yüklenirken bir hata oluştu');
+      } finally {
+        isLoading = false;
+        loadMoreBtn.disabled = false;
+        loadingIndicator.classList.remove('active');
+      }
+    }
+
+    function createProductCard(product) {
+      const imageUrl = product.images && product.images[0] ? product.images[0] : '/images/placeholder.jpg';
+      const price = product.price ? `₺${parseFloat(product.price).toLocaleString('tr-TR', {minimumFractionDigits: 2})}` : '';
+      const categoryName = product.categories && product.categories[0] ? product.categories[0].name : 'Kategori';
+
+      return `
+        <div class="product-card">
+          <div class="product-image-wrapper">
+            <img src="${imageUrl}" alt="${product.name}" class="product-image">
+            <div class="product-buttons">
+              <button class="btn-icon" onclick="addToFavorites(${product.id})" title="Favorilere Ekle">♥</button>
+              <button class="btn-icon" onclick="quickView(${product.id})" title="Hızlı Görünüm">👁</button>
+            </div>
+          </div>
+          <div class="product-info">
+            <h3 class="product-title">
+              <a href="/products/${product.slug}">${product.name}</a>
+            </h3>
+            <div class="product-category">${categoryName}</div>
+            ${price ? `<div class="product-price">${price}</div>` : ''}
+            <button class="btn-add-cart" onclick="addToCart(${product.id})">Sepete Ekle</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addToCart(productId) {
+      alert('Ürün sepete eklendi: ' + productId);
+    }
+
+    function addToFavorites(productId) {
+      alert('Favorilere eklendi: ' + productId);
+    }
+
+    function quickView(productId) {
+      alert('Hızlı görünüm: ' + productId);
+    }
+  </script>
+</body>
+
+</html>

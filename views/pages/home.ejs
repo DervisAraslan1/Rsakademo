@@ -1,37 +1,377 @@
-<!-- src/views/pages/home.ejs -->
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="tr">
 
 <head>
   <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= settings?.site_name || 'Mobilya Dünyası' %></title>
-  <link rel="stylesheet" href="/css/home.css">
+  <title><%= settings?.site_name || 'RSAKA' %></title>
+  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .page-container {
+      display: flex;
+      justify-content: space-between;
+      height: 100vh;
+      position: relative;
+    }
+
+    .main-content {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .background-image {
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .left-sidebar,
+    .right-sidebar {
+      width: 250px;
+      padding: 40px 30px;
+      overflow-y: auto;
+      position: relative;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .left-sidebar::-webkit-scrollbar,
+    .right-sidebar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .left-sidebar,
+    .right-sidebar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .right-sidebar {
+      text-align: right;
+    }
+
+    .logo h1 {
+      font-size: 18px;
+      color: #fff;
+      margin-bottom: 15px;
+      letter-spacing: 2.5px;
+      font-weight: 600;
+    }
+
+    .logo img {
+      max-width: 130px;
+      height: auto;
+      margin-bottom: 15px;
+    }
+
+    .categories-nav {
+      margin-bottom: 20px;
+    }
+
+    .category-group {
+      position: relative;
+      margin-bottom: 2px;
+    }
+
+    .category-header {
+      display: block;
+    }
+
+    .category-main {
+      display: block;
+      font-size: 13px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: 30px;
+      text-decoration: none;
+      transition: opacity 0.3s;
+    }
+
+    .category-main:hover {
+      opacity: 0.7;
+    }
+
+    .category-toggle {
+      display: none;
+    }
+
+    .category-children {
+      padding-left: 15px;
+      display: none;
+    }
+
+    .category-group:hover .category-children {
+      display: block;
+    }
+
+    .category-child {
+      display: block;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 30px;
+      text-decoration: none;
+      transition: opacity 0.3s;
+    }
+
+    .category-child:hover {
+      opacity: 0.7;
+    }
+
+    .info-links h3 {
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 30px;
+    }
+
+    .info-links ul {
+      list-style: none;
+    }
+
+    .info-links li {
+      line-height: 30px;
+    }
+
+    .info-links a {
+      font-size: 13px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-decoration: none;
+      transition: opacity 0.3s;
+    }
+
+    .info-links a:hover {
+      opacity: 0.7;
+    }
+
+    .favorites-section {
+      margin-top: 93px;
+    }
+
+    .favorites-section h3 {
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 30px;
+    }
+
+    .social-links {
+      list-style: none;
+      margin-top: 70px;
+    }
+
+    .social-links li {
+      line-height: 30px;
+    }
+
+    .social-links a {
+      font-size: 13px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-decoration: none;
+      transition: opacity 0.3s;
+    }
+
+    .social-links a:hover {
+      opacity: 0.7;
+    }
+
+    /* MOBİL */
+    @media (max-width: 768px) {
+      body {
+        overflow: auto;
+      }
+
+      .page-container {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .main-content {
+        position: fixed;
+      }
+
+      .left-sidebar,
+      .right-sidebar {
+        width: 100%;
+        padding: 20px;
+        position: relative;
+      }
+
+      .right-sidebar {
+        text-align: left;
+      }
+
+      .logo h1,
+      .logo img {
+        margin-bottom: 30px;
+      }
+
+      .categories-nav {
+        margin-bottom: 30px;
+      }
+
+      .favorites-section {
+        margin-top: 0;
+      }
+
+      .social-links {
+        margin-top: 30px;
+      }
+
+      /* ✅ Desktop hover'ı iptal et */
+      .category-group:hover .category-children {
+        display: block;
+        /* İPTAL - mobilde hoverı kullanmayacağız */
+        max-height: 0;
+        /* Ama yine de kapalı görünsün */
+      }
+
+      .category-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .category-main {
+        flex: 1;
+        line-height: 32px;
+      }
+
+      .category-toggle {
+        display: none;
+        width: 28px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 4px;
+        cursor: pointer;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        -webkit-tap-highlight-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .category-group.has-children .category-toggle {
+        display: flex;
+      }
+
+      .category-toggle::before {
+        content: '▼';
+        font-size: 10px;
+        color: #fff;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-block;
+      }
+
+      .category-toggle.active::before {
+        transform: rotate(180deg);
+      }
+
+      /* ✅ Children başlangıçta görünür ama max-height 0 */
+      .category-children {
+        display: block;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        padding-left: 15px;
+        padding-top: 0;
+      }
+
+      .category-children.active {
+        max-height: 1000px;
+        /* Daha büyük değer - kesilme olmasın */
+        padding-top: 5px;
+      }
+
+      .category-child {
+        line-height: 28px;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: opacity 0.3s ease 0.1s, transform 0.3s ease 0.1s;
+      }
+
+      .category-children.active .category-child {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .info-links li,
+      .info-links h3,
+      .favorites-section h3,
+      .social-links li {
+        line-height: 28px;
+      }
+    }
+  </style>
 </head>
 
 <body>
   <div class="page-container">
-    <!-- Sol Menü -->
     <aside class="left-sidebar">
       <div class="logo">
-        <img src="<%= settings?.site_logo || '/images/logo.png' %>" alt="Site Logo">
+        <% if (settings?.site_logo) { %>
+        <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'Logo' %>">
+        <% } else { %>
+        <h1><%= settings?.site_name || 'RSAKA' %></h1>
+        <% } %>
       </div>
 
-      <!-- Kategoriler -->
       <nav class="categories-nav">
+        <div class="info-links">
+          <ul>
+            <% if (settings?.catalog_pdf) { %>
+            <li><a href="<%= settings.catalog_pdf %>" download target="_blank">E KATALOG</a></li>
+            <% } else { %>
+            <li><a href="#" onclick="alert('Katalog henüz yüklenmemiş'); return false;">E KATALOG</a></li>
+            <% } %>
+            <li><a href="/references">REFERANSLAR</a></li>
+            <li><a href="/about">HAKKIMIZDA</a></li>
+            <li><a href="/contact">İLETİŞİM</a></li>
+          </ul>
+        </div>
+
+        <% if (categories && categories.length > 0) { %>
         <% categories.forEach(category => { %>
-        <div class="category-group">
+        <% const hasChildren = category.children && category.children.length > 0; %>
+        <div class="category-group <%= hasChildren ? 'has-children' : '' %>">
           <div class="category-header">
             <a href="/categories/<%= category.slug %>" class="category-main">
               <%= category.name %>
             </a>
-            <% if (category.children && category.children.length > 0) { %>
+            <% if (hasChildren) { %>
             <span class="category-toggle"></span>
             <% } %>
           </div>
 
-          <% if (category.children && category.children.length > 0) { %>
+          <% if (hasChildren) { %>
           <div class="category-children">
             <% category.children.forEach(child => { %>
             <a href="/categories/<%= child.slug %>" class="category-child">
@@ -42,43 +382,699 @@
           <% } %>
         </div>
         <% }) %>
+        <% } %>
       </nav>
 
-      <!-- Alt Linkler -->
       <div class="info-links">
-        <h3>HAKKIMIZDA</h3>
         <ul>
-          <li><a href="/iletisim">İLETİŞİM</a></li>
-          <li><a href="tel:<%= settings.contact_phone || '' %>">TELEFON</a></li>
-          <li><a href="mailto:<%= settings.contact_email || '' %>">MAİL</a></li>
+          <% if (settings?.contact_phone) { %>
+          <li><a href="tel:<%= settings.contact_phone %>">TELEFON</a></li>
+          <% } %>
+          <% if (settings?.contact_email) { %>
+          <li><a href="mailto:<%= settings.contact_email %>">MAİL</a></li>
+          <% } %>
         </ul>
       </div>
     </aside>
 
-    <!-- Sağ Menü -->
     <aside class="right-sidebar">
       <div class="favorites-section">
-        <h3>FAVORİLER</h3>
         <ul class="social-links">
-          <% if (settings.instagram_url) { %>
-          <li><a href="<%= settings.instagram_url %>" target="_blank" rel="noopener">INSTAGRAM</a></li>
+          <li><a href="/products">TÜM ÜRÜNLER</a></li>
+          <li><a href="/favorites">FAVORİLER</a></li>
+          <% if (settings?.social_instagram) { %>
+          <li><a href="<%= settings.social_instagram %>" target="_blank" rel="noopener">INSTAGRAM</a></li>
           <% } %>
-          <% if (settings.linkedin_url) { %>
-          <li><a href="<%= settings.linkedin_url %>" target="_blank" rel="noopener">LINKEDIN</a></li>
+          <% if (settings?.social_linkedin) { %>
+          <li><a href="<%= settings.social_linkedin %>" target="_blank" rel="noopener">LINKEDIN</a></li>
+          <% } %>
+          <% if (settings?.social_facebook) { %>
+          <li><a href="<%= settings.social_facebook %>" target="_blank" rel="noopener">FACEBOOK</a></li>
           <% } %>
         </ul>
       </div>
     </aside>
 
-    <!-- Ana İçerik (Arka Plan Görseli) -->
     <main class="main-content">
-      <div class="background-image" style="background-image: url('<%= settings.home_background || "/images/background.jpg" %>');">
-        <!-- Boş - sadece görsel -->
-      </div>
+      <div class="background-image" style="background-image: url('<%= settings?.home_background || "/images/background.jpg" %>');"></div>
     </main>
   </div>
 
-  <script src="/js/home.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Sayfa yüklendi');
+      console.log('Ekran genişliği:', window.innerWidth);
+
+      const toggles = document.querySelectorAll('.category-toggle');
+      console.log('Bulunan toggle sayısı:', toggles.length);
+
+      toggles.forEach(function(toggle, index) {
+        console.log('Toggle', index, 'için listener ekleniyor');
+
+        toggle.addEventListener('click', function(e) {
+          console.log('TIKLANDIIII!!! Toggle', index);
+          e.preventDefault();
+          e.stopPropagation();
+
+          const group = this.closest('.category-group');
+          const children = group.querySelector('.category-children');
+
+          console.log('Group bulundu:', !!group);
+          console.log('Children bulundu:', !!children);
+
+          this.classList.toggle('active');
+          children.classList.toggle('active');
+
+          console.log('Toggle active:', this.classList.contains('active'));
+          console.log('Children active:', children.classList.contains('active'));
+        });
+
+        // Touch event de ekle
+        toggle.addEventListener('touchstart', function(e) {
+          console.log('TOUCH EVENT!!! Toggle', index);
+          e.preventDefault();
+          e.stopPropagation();
+
+          const group = this.closest('.category-group');
+          const children = group.querySelector('.category-children');
+
+          this.classList.toggle('active');
+          children.classList.toggle('active');
+        }, {
+          passive: false
+        });
+      });
+    });
+  </script>
+</body>
+
+</html> -->
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= settings?.site_name || 'RSAKA' %></title>
+  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .page-container {
+      display: flex;
+      justify-content: space-between;
+      height: 100vh;
+      position: relative;
+    }
+
+    .main-content {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .main-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 1;
+    }
+
+    .background-image {
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: brightness(0.85);
+    }
+
+    .left-sidebar,
+    .right-sidebar {
+      width: 280px;
+      padding: 50px 35px;
+      overflow-y: auto;
+      position: relative;
+      z-index: 10;
+      flex-shrink: 0;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0));
+    }
+
+    .right-sidebar {
+      background: linear-gradient(to left, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0));
+      text-align: right;
+    }
+
+    .left-sidebar::-webkit-scrollbar,
+    .right-sidebar::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    .left-sidebar::-webkit-scrollbar-track,
+    .right-sidebar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .left-sidebar::-webkit-scrollbar-thumb,
+    .right-sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+    }
+
+    .logo h1 {
+      font-size: 20px;
+      color: #fff;
+      margin-bottom: 20px;
+      letter-spacing: 3.5px;
+      font-weight: 300;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .logo img {
+      max-width: 150px;
+      height: auto;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.3));
+    }
+
+    .categories-nav {
+      margin-bottom: 30px;
+      margin-top: 40px;
+    }
+
+    .category-group {
+      position: relative;
+      margin-bottom: 4px;
+    }
+
+    .category-header {
+      display: block;
+    }
+
+    .category-main {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      line-height: 34px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+      padding-left: 0;
+      font-weight: 300;
+    }
+
+    .category-main::before {
+      content: '';
+      position: absolute;
+      left: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 1px;
+      background: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .category-main:hover {
+      opacity: 1;
+      padding-left: 10px;
+      color: #fff;
+    }
+
+    .category-main:hover::before {
+      width: 8px;
+    }
+
+    .category-toggle {
+      display: none;
+    }
+
+    .category-children {
+      padding-left: 15px;
+      display: none;
+      margin-top: 4px;
+    }
+
+    .category-group:hover .category-children {
+      display: block;
+    }
+
+    .category-child {
+      display: block;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 28px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+      padding-left: 12px;
+      font-weight: 300;
+    }
+
+    .category-child::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      opacity: 0.5;
+    }
+
+    .category-child:hover {
+      opacity: 1;
+      color: rgba(255, 255, 255, 0.95);
+      padding-left: 18px;
+    }
+
+    .info-links h3 {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 12px;
+      letter-spacing: 1.5px;
+      font-weight: 300;
+      text-transform: uppercase;
+      line-height: 34px;
+    }
+
+    .info-links ul {
+      list-style: none;
+    }
+
+    .info-links li {
+      line-height: 34px;
+    }
+
+    .info-links a {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+      padding-left: 0;
+      font-weight: 300;
+      display: inline-block;
+    }
+
+    .info-links a::before {
+      content: '';
+      position: absolute;
+      left: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 1px;
+      background: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .info-links a:hover {
+      opacity: 1;
+      padding-left: 10px;
+      color: #fff;
+    }
+
+    .info-links a:hover::before {
+      width: 8px;
+    }
+
+    .favorites-section {
+      margin-top: 120px;
+    }
+
+    .social-links {
+      list-style: none;
+      margin-top: 80px;
+    }
+
+    .social-links li {
+      line-height: 34px;
+    }
+
+    .social-links a {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+      padding-right: 0;
+      font-weight: 300;
+      display: inline-block;
+    }
+
+    .social-links a::after {
+      content: '';
+      position: absolute;
+      right: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 1px;
+      background: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .social-links a:hover {
+      opacity: 1;
+      padding-right: 10px;
+      color: #fff;
+    }
+
+    .social-links a:hover::after {
+      width: 8px;
+    }
+
+    /* MOBİL */
+    @media (max-width: 768px) {
+      body {
+        overflow: auto;
+      }
+
+      .page-container {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .main-content {
+        position: fixed;
+      }
+
+      .main-content::before {
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .background-image {
+        filter: brightness(0.6);
+      }
+
+      .left-sidebar,
+      .right-sidebar {
+        width: 100%;
+        padding: 30px 25px;
+        position: relative;
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(15px);
+      }
+
+      .right-sidebar {
+        text-align: left;
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      .logo h1,
+      .logo img {
+        margin-bottom: 30px;
+      }
+
+      .categories-nav {
+        margin-bottom: 30px;
+        margin-top: 30px;
+      }
+
+      .favorites-section {
+        margin-top: 0;
+      }
+
+      .social-links {
+        margin-top: 30px;
+      }
+
+      .category-group:hover .category-children {
+        display: block;
+        max-height: 0;
+      }
+
+      .category-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .category-main {
+        flex: 1;
+        line-height: 38px;
+        font-size: 13px;
+      }
+
+      .category-main::before {
+        display: none;
+      }
+
+      .category-main:hover {
+        padding-left: 0;
+      }
+
+      .category-toggle {
+        display: none;
+        width: 32px;
+        height: 32px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+        cursor: pointer;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        -webkit-tap-highlight-color: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+      }
+
+      .category-group.has-children .category-toggle {
+        display: flex;
+      }
+
+      .category-toggle::before {
+        content: '▼';
+        font-size: 11px;
+        color: #fff;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-block;
+      }
+
+      .category-toggle.active::before {
+        transform: rotate(180deg);
+      }
+
+      .category-children {
+        display: block;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        padding-left: 15px;
+        padding-top: 0;
+      }
+
+      .category-children.active {
+        max-height: 1000px;
+        padding-top: 8px;
+      }
+
+      .category-child {
+        line-height: 32px;
+        font-size: 12px;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: opacity 0.3s ease 0.1s, transform 0.3s ease 0.1s;
+      }
+
+      .category-child::before {
+        content: '—';
+      }
+
+      .category-child:hover {
+        padding-left: 12px;
+      }
+
+      .category-children.active .category-child {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .info-links li,
+      .info-links h3,
+      .favorites-section h3,
+      .social-links li {
+        line-height: 34px;
+      }
+
+      .info-links a,
+      .social-links a {
+        font-size: 13px;
+      }
+
+      .info-links a::before {
+        display: none;
+      }
+
+      .social-links a::after {
+        display: none;
+      }
+
+      .info-links a:hover,
+      .social-links a:hover {
+        padding-left: 0;
+        padding-right: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+
+      .left-sidebar,
+      .right-sidebar {
+        padding: 25px 20px;
+      }
+
+      .logo h1 {
+        font-size: 18px;
+        letter-spacing: 2.5px;
+      }
+
+      .logo img {
+        max-width: 120px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-container">
+    <aside class="left-sidebar">
+      <div class="logo">
+        <% if (settings?.site_logo) { %>
+        <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'Logo' %>">
+        <% } else { %>
+        <h1><%= settings?.site_name || 'RSAKA' %></h1>
+        <% } %>
+      </div>
+
+      <nav class="categories-nav">
+        <div class="info-links">
+          <ul>
+            <% if (settings?.catalog_pdf) { %>
+            <li><a href="<%= settings.catalog_pdf %>" download target="_blank">E KATALOG</a></li>
+            <% } else { %>
+            <li><a href="#" onclick="alert('Katalog henüz yüklenmemiş'); return false;">E KATALOG</a></li>
+            <% } %>
+            <li><a href="/references">REFERANSLAR</a></li>
+            <li><a href="/about">HAKKIMIZDA</a></li>
+            <li><a href="/contact">İLETİŞİM</a></li>
+          </ul>
+        </div>
+
+        <% if (categories && categories.length > 0) { %>
+        <% categories.forEach(category => { %>
+        <% const hasChildren = category.children && category.children.length > 0; %>
+        <div class="category-group <%= hasChildren ? 'has-children' : '' %>">
+          <div class="category-header">
+            <a href="/categories/<%= category.slug %>" class="category-main">
+              <%= category.name %>
+            </a>
+            <% if (hasChildren) { %>
+            <span class="category-toggle"></span>
+            <% } %>
+          </div>
+
+          <% if (hasChildren) { %>
+          <div class="category-children">
+            <% category.children.forEach(child => { %>
+            <a href="/categories/<%= child.slug %>" class="category-child">
+              <%= child.name %>
+            </a>
+            <% }) %>
+          </div>
+          <% } %>
+        </div>
+        <% }) %>
+        <% } %>
+      </nav>
+
+      <div class="info-links">
+        <ul>
+          <% if (settings?.contact_phone) { %>
+          <li><a href="tel:<%= settings.contact_phone %>">TELEFON</a></li>
+          <% } %>
+          <% if (settings?.contact_email) { %>
+          <li><a href="mailto:<%= settings.contact_email %>">MAİL</a></li>
+          <% } %>
+        </ul>
+      </div>
+    </aside>
+
+    <aside class="right-sidebar">
+      <div class="favorites-section">
+        <ul class="social-links">
+          <li><a href="/products">TÜM ÜRÜNLER</a></li>
+          <li><a href="/favorites">FAVORİLER</a></li>
+          <% if (settings?.social_instagram) { %>
+          <li><a href="<%= settings.social_instagram %>" target="_blank" rel="noopener">INSTAGRAM</a></li>
+          <% } %>
+          <% if (settings?.social_linkedin) { %>
+          <li><a href="<%= settings.social_linkedin %>" target="_blank" rel="noopener">LINKEDIN</a></li>
+          <% } %>
+          <% if (settings?.social_facebook) { %>
+          <li><a href="<%= settings.social_facebook %>" target="_blank" rel="noopener">FACEBOOK</a></li>
+          <% } %>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="background-image" style="background-image: url('<%= settings?.home_background || "/images/background.jpg" %>');"></div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const toggles = document.querySelectorAll('.category-toggle');
+
+      toggles.forEach(function(toggle) {
+        toggle.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const group = this.closest('.category-group');
+          const children = group.querySelector('.category-children');
+
+          this.classList.toggle('active');
+          children.classList.toggle('active');
+        });
+
+        toggle.addEventListener('touchstart', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const group = this.closest('.category-group');
+          const children = group.querySelector('.category-children');
+
+          this.classList.toggle('active');
+          children.classList.toggle('active');
+        }, {
+          passive: false
+        });
+      });
+    });
+  </script>
 </body>
 
 </html>

@@ -15,6 +15,24 @@
             <i class="fas fa-globe"></i> Genel Ayarlar
           </h5>
 
+          <% if (admin && admin.role === 'super_admin') { %>
+          <div class="maintenance-toggle-card" style="background: linear-gradient(135deg, #fff3cd, #ffeaa7); border: 2px solid #ffc107; border-radius: 10px; margin-bottom: 20px; padding: 15px;">
+            <div class="d-flex align-items-center justify-content-between">
+              <div style="flex: 1;">
+                <h6 style="color: #856404; font-weight: 700; margin-bottom: 5px;">
+                  <i class="fas fa-hard-hat"></i> Yapım Aşamasında Modu
+                </h6>
+                <small style="color: #856404;">
+                  Aktif olduğunda ziyaretçiler ana sayfada "Yapım Aşamasında" mesajı görür. Sadece süper adminler siteye erişebilir.
+                </small>
+              </div>
+              <div class="form-check form-switch" style="margin-left: 20px;">
+                <input class="form-check-input" type="checkbox" id="maintenance_mode" name="maintenance_mode" value="on" style="cursor: pointer; width: 60px; height: 30px;" <%= settings.maintenance_mode === 'true' || settings.maintenance_mode === '1' ? 'checked' : '' %>>
+              </div>
+            </div>
+          </div>
+          <% } %>
+
           <div class="mb-3">
             <label for="site_name" class="form-label" style="font-weight: 600; color: var(--walnut);">
               Site Adı
@@ -106,6 +124,32 @@
           </div>
         </div>
       </div>
+      <!-- Google Maps -->
+      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-map-marker-alt"></i> Google Maps
+          </h5>
+
+          <div class="mb-3">
+            <label for="google_maps_iframe" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Google Maps Embed Kodu
+            </label>
+            <textarea class="form-control" id="google_maps_iframe" name="google_maps_iframe" rows="4" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px; font-family: monospace; font-size: 12px;"><%= settings.google_maps_iframe || '' %></textarea>
+            <small class="text-muted">
+              Google Maps'ten "Paylaş" → "Haritayı göm" → iframe kodunu buraya yapıştırın
+            </small>
+          </div>
+
+          <div class="mb-3">
+            <label for="working_hours" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Çalışma Saatleri
+            </label>
+            <textarea class="form-control" id="working_hours" name="working_hours" rows="3" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;"><%= settings.working_hours || '' %></textarea>
+            <small class="text-muted">Örnek: Pazartesi-Cuma: 09:00 - 18:00</small>
+          </div>
+        </div>
+      </div>
 
       <!-- Varsayılan Ürün Görseli -->
       <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
@@ -166,11 +210,45 @@
             <label for="about_us" class="form-label" style="font-weight: 600; color: var(--walnut);">
               Hakkımızda Metni
             </label>
-            <div id="about_us_editor" style="height: 300px; border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px; background: white;">
-              <%= settings.about_us || '' %>
-            </div>
-            <input type="hidden" name="about_us" id="about_us">
+            <textarea name="about_us" id="about_us" class="form-control" rows="10" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px; background: white;"><%- settings.about_us || '' %></textarea>
             <small class="text-muted">Firmanız hakkında detaylı bilgi ekleyin</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-file-pdf"></i> Ürün Kataloğu
+          </h5>
+
+          <div class="mb-3">
+            <label for="catalog_pdf" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Katalog PDF
+            </label>
+
+            <% if (settings.catalog_pdf) { %>
+            <div class="mb-3 p-3" style="background: white; border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="fas fa-file-pdf fa-2x" style="color: #dc3545;"></i>
+                  <div>
+                    <div style="font-weight: 600; color: var(--walnut);">Mevcut Katalog</div>
+                    <small class="text-muted">Kullanıcılar bu kataloğu indirebilir</small>
+                  </div>
+                </div>
+                <a href="<%= settings.catalog_pdf %>" target="_blank" class="btn btn-sm btn-outline-danger">
+                  <i class="fas fa-download"></i> İndir
+                </a>
+              </div>
+            </div>
+            <% } %>
+
+            <input type="file" class="form-control" id="catalog_pdf" name="catalog_pdf" accept=".pdf" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <small class="text-muted">
+              <i class="fas fa-info-circle"></i>
+              Ürün kataloğunuzu PDF formatında yükleyin (Maksimum 10MB)
+            </small>
           </div>
         </div>
       </div>
@@ -246,39 +324,49 @@
 </form>
 
 <script>
-  // Quill Text Editor
-  if (document.getElementById('about_us_editor')) {
-    var quill = new Quill('#about_us_editor', {
-      theme: 'snow',
-      modules: {
-        toolbar: [
-          [{
-            'header': [1, 2, 3, false]
-          }],
-          ['bold', 'italic', 'underline', 'strike'],
-          [{
-            'list': 'ordered'
-          }, {
-            'list': 'bullet'
-          }],
-          [{
-            'color': []
-          }, {
-            'background': []
-          }],
-          [{
-            'align': []
-          }],
-          ['link'],
-          ['clean']
-        ]
-      },
-      placeholder: 'Firmanız hakkında bilgi yazın...'
-    });
+  // Quill Text Editor - Sayfa yüklendikten sonra başlat
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof Quill !== 'undefined' && document.getElementById('about_us_editor')) {
+      var quill = new Quill('#about_us_editor', {
+        theme: 'snow',
+        modules: {
+          toolbar: [
+            [{
+              'header': [1, 2, 3, false]
+            }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{
+              'list': 'ordered'
+            }, {
+              'list': 'bullet'
+            }],
+            [{
+              'color': []
+            }, {
+              'background': []
+            }],
+            [{
+              'align': []
+            }],
+            ['link'],
+            ['clean']
+          ]
+        },
+        placeholder: 'Firmanız hakkında bilgi yazın...'
+      });
 
-    // Form submit'te hidden input'a içeriği aktar
-    document.querySelector('form').addEventListener('submit', function() {
-      document.getElementById('about_us').value = quill.root.innerHTML;
-    });
-  }
+      // Mevcut içeriği yükle
+      var existingContent = `<%= settings.about_us || '' %>`;
+      if (existingContent) {
+        quill.root.innerHTML = existingContent;
+      }
+
+      // Form submit'te hidden input'a içeriği aktar
+      document.querySelector('form').addEventListener('submit', function(e) {
+        document.getElementById('about_us').value = quill.root.innerHTML;
+      });
+    } else {
+      console.error('Quill yüklenemedi!');
+    }
+  });
 </script>

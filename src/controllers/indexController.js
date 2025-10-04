@@ -1,11 +1,26 @@
 // src/controllers/indexController.js - Ana sayfa controller
-const { Product, Category, Slider, Settings } = require('../models');
+const { Product, Category, Settings } = require('../models');
 const { Op } = require('sequelize');
 
 const indexController = {
     // Ana sayfa
     home: async (req, res) => {
         try {
+            // ✅ Aylık ziyaret sayısını artır
+            const monthlyVisits = await Settings.getSetting('monthly_visits', '0');
+            await Settings.setSetting('monthly_visits', parseInt(monthlyVisits) + 1, 'number', 'Aylık ziyaret sayısı');
+
+            // Aylık reset kontrolü
+            const lastReset = await Settings.getSetting('last_visit_reset');
+            const now = new Date();
+            const resetDate = lastReset ? new Date(lastReset) : new Date();
+
+            // Eğer ay değiştiyse monthly_visits'i sıfırla
+            if (now.getMonth() !== resetDate.getMonth() || now.getFullYear() !== resetDate.getFullYear()) {
+                await Settings.setSetting('monthly_visits', '1', 'number', 'Aylık ziyaret sayısı');
+                await Settings.setSetting('last_visit_reset', now.toISOString(), 'text', 'Son reset tarihi');
+            }
+
             // Ana kategoriler ve alt kategorileri getir
             const categories = await Category.findAll({
                 where: {
@@ -22,9 +37,9 @@ const indexController = {
             });
 
             // Settings
-            const settingsArray = await Settings.findAll();
+            const settingsData = await Settings.findAll();
             const settings = {};
-            settingsArray.forEach(setting => {
+            settingsData.forEach(setting => {
                 settings[setting.key] = setting.value;
             });
 
@@ -40,8 +55,6 @@ const indexController = {
         }
     },
 
-    // Hakkımızda sayfası
-    // indexController.js - about metodu
     about: async (req, res) => {
         try {
             const settingsArray = await Settings.findAll();
@@ -52,7 +65,8 @@ const indexController = {
 
             res.render('pages/about', {
                 title: settings.site_name || 'RSAKA',
-                content: settings.about_us || 'Hakkımızda içeriği henüz eklenmemiş.'
+                content: settings.about_us || 'Hakkımızda içeriği henüz eklenmemiş.',
+                settings: settings
             });
         } catch (error) {
             console.error('About page error:', error);
@@ -131,6 +145,50 @@ const indexController = {
 Allow: /
 Disallow: /admin/
 Sitemap: ${process.env.APP_URL}/sitemap.xml`);
+    },
+
+    favorites: async (req, res) => {
+        try {
+            const { Category, Settings } = require('../models');
+
+            // Kategorileri çek
+            const categories = await Category.findAll({
+                where: {
+                    visible: 1,
+                    parent_id: null
+                },
+                include: [{
+                    model: Category,
+                    as: 'children',
+                    where: { visible: 1 },
+                    required: false
+                }],
+                order: [
+                    ['name', 'ASC'],
+                    [{ model: Category, as: 'children' }, 'name', 'ASC']
+                ]
+            });
+
+            // Settings
+            const settingsData = await Settings.findAll();
+            const settings = {};
+            settingsData.forEach(s => {
+                settings[s.key] = s.value;
+            });
+
+            res.render('pages/favorites', {
+                pageTitle: 'Favorilerim',
+                categories,
+                settings
+            });
+
+        } catch (error) {
+            console.error('Favorites page error:', error);
+            res.status(500).render('pages/error', {
+                title: 'Hata',
+                message: 'Favoriler sayfası yüklenirken hata oluştu'
+            });
+        }
     }
 };
 

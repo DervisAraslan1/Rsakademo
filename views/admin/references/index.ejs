@@ -1,0 +1,104 @@
+<div class="content-header">
+  <h2 class="content-title">
+    <i class="fas fa-briefcase"></i>
+    Referans Yönetimi
+  </h2>
+  <div style="display: flex; gap: 10px;">
+    <% if (admin && admin.role === 'super_admin') { %>
+    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(139, 69, 19, 0.1); padding: 12px 20px; border-radius: 10px;">
+      <input class="form-check-input" type="checkbox" id="showDeletedToggle" style="margin-left: -0.3em; cursor: pointer; width: 50px; height: 25px;" <%= showDeleted ? 'checked' : '' %> onchange="window.location.href='/admin/references?showDeleted=' + (this.checked ? '1' : '0')">
+      <label class="form-check-label" for="showDeletedToggle" style="cursor: pointer; font-weight: 600; color: var(--walnut);">
+        <i class="fas fa-trash-restore"></i> Silinen Referansları Göster
+      </label>
+    </div>
+    <% } %>
+
+    <a href="/admin/references/create" class="btn-furniture btn-primary-furniture">
+      <i class="fas fa-plus"></i>
+      Yeni Referans
+    </a>
+  </div>
+</div>
+
+<% if (references && references.length > 0) { %>
+<div class="table-responsive">
+  <table class="table furniture-table">
+    <thead>
+      <tr>
+        <th>Görsel</th>
+        <th>Başlık</th>
+        <th>Açıklama</th>
+        <th>Durum</th>
+        <th>Oluşturulma</th>
+        <th>İşlemler</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% references.forEach(ref => { %>
+      <tr <%= ref.visible === 0 ? 'style="opacity: 0.6; background: rgba(192,64,0,0.05);"' : '' %>>
+        <td>
+          <% let refImage = ref.image || 'https://via.placeholder.com/80x80/8B4513/FFFFFF?text=?'; %>
+          <img src="<%= refImage %>" alt="<%= ref.title %>" class="product-thumb">
+        </td>
+        <td>
+          <strong><%= ref.title %></strong>
+          <% if (ref.visible === 0) { %>
+          <span class="badge bg-danger ms-2" style="font-size: 10px;">SİLİNDİ</span>
+          <% } %>
+        </td>
+        <td><%= ref.description ? ref.description.substring(0, 60) + '...' : '-' %></td>
+        <td>
+          <% if (ref.visible === 0) { %>
+          <span class="status-badge" style="background: linear-gradient(45deg,#dc3545,#c82333); color: white;">
+            <i class="fas fa-trash"></i> Silinmiş
+          </span>
+          <% } else if (ref.active === 1) { %>
+          <span class="status-badge status-active">
+            <i class="fas fa-check-circle"></i> Aktif
+          </span>
+          <% } else { %>
+          <span class="status-badge status-inactive">
+            <i class="fas fa-times-circle"></i> Pasif
+          </span>
+          <% } %>
+        </td>
+        <td><%= new Date(ref.createdAt).toLocaleDateString('tr-TR') %></td>
+        <td>
+          <div class="btn-group">
+            <% if (ref.visible === 0) { %>
+            <form action="/admin/references/<%= ref.id %>/restore" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-sm btn-outline-success" title="Geri Yükle">
+                <i class="fas fa-trash-restore"></i>
+              </button>
+            </form>
+            <% } else { %>
+            <a href="/admin/references/<%= ref.id %>/edit" class="btn btn-sm btn-outline-primary" title="Düzenle">
+              <i class="fas fa-edit"></i>
+            </a>
+            <form action="/admin/references/<%= ref.id %>/delete" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Kaldır">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+            <% } %>
+          </div>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+<div class="text-center py-5">
+  <i class="fas fa-inbox fa-5x mb-3" style="color: var(--walnut); opacity: 0.3;"></i>
+  <h4 style="color: var(--walnut);">
+    <%= showDeleted ? 'Silinmiş referans yok' : 'Henüz referans yok' %>
+  </h4>
+  <% if (!showDeleted) { %>
+  <p class="text-muted">Yeni referans eklemek için yukarıdaki butona tıklayın</p>
+  <a href="/admin/references/create" class="btn-furniture btn-primary-furniture mt-3">
+    <i class="fas fa-plus"></i> İlk Referansı Ekle
+  </a>
+  <% } %>
+</div>
+<% } %>

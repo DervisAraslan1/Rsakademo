@@ -24,7 +24,13 @@ const adminSettingsController = {
                 success = req.query.success;
             }
             if (req.query.error) {
-                error = 'Ayarlar güncellenirken hata oluştu';
+                if (req.query.error === 'pdf_size') {
+                    error = 'PDF dosyası çok büyük! Maksimum 50MB yükleyebilirsiniz.';
+                } else if (req.query.error === 'file_size') {
+                    error = 'Resim dosyası çok büyük! Maksimum 10MB yükleyebilirsiniz.';
+                } else {
+                    error = 'Ayarlar güncellenirken hata oluştu';
+                }
             }
 
             res.render('admin/settings/index', {
@@ -58,12 +64,25 @@ const adminSettingsController = {
                 contact_email,
                 contact_phone,
                 contact_address,
+                google_maps_iframe,
+                working_hours,
                 about_us,
                 social_facebook,
                 social_instagram,
                 social_twitter,
-                social_linkedin
+                social_linkedin,
+                maintenance_mode // ✅ Ekle
             } = req.body;
+
+            // HTML etiketlerini temizle
+            let cleanAboutUs = about_us || '';
+            cleanAboutUs = cleanAboutUs
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>')
+                .replace(/&amp;/g, '&')
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'");
+            cleanAboutUs = cleanAboutUs.replace(/<[^>]*>/g, '').trim();
 
             // Ayarları güncelle
             const settingsToUpdate = {
@@ -73,11 +92,14 @@ const adminSettingsController = {
                 contact_email,
                 contact_phone,
                 contact_address,
-                about_us,
+                google_maps_iframe,
+                working_hours,
+                about_us: cleanAboutUs,
                 social_facebook,
                 social_instagram,
                 social_twitter,
-                social_linkedin
+                social_linkedin,
+                maintenance_mode: maintenance_mode === 'on' ? 'true' : 'false'
             };
 
             for (const [key, value] of Object.entries(settingsToUpdate)) {
@@ -89,7 +111,7 @@ const adminSettingsController = {
                 }
             }
 
-            // Logo, favicon ve default product image işle
+            // Dosya yüklemeleri
             if (req.files) {
                 // Site Logo
                 if (req.files.site_logo && req.files.site_logo.length > 0) {
@@ -123,7 +145,7 @@ const adminSettingsController = {
                     });
                 }
 
-                // ✅ Default Product Image
+                // Default Product Image
                 if (req.files.default_product_image && req.files.default_product_image.length > 0) {
                     const imagePath = `/uploads/settings/${req.files.default_product_image[0].filename}`;
                     const oldImage = await Settings.findOne({ where: { key: 'default_product_image' } });
@@ -138,6 +160,8 @@ const adminSettingsController = {
                         value: imagePath
                     });
                 }
+
+                // Home Background
                 if (req.files.home_background && req.files.home_background.length > 0) {
                     const bgPath = `/uploads/settings/${req.files.home_background[0].filename}`;
                     const oldBg = await Settings.findOne({ where: { key: 'home_background' } });
@@ -152,6 +176,22 @@ const adminSettingsController = {
                         value: bgPath
                     });
                 }
+
+                // Katalog PDF
+                if (req.files.catalog_pdf && req.files.catalog_pdf.length > 0) {
+                    const pdfPath = `/uploads/settings/${req.files.catalog_pdf[0].filename}`;
+                    const oldPdf = await Settings.findOne({ where: { key: 'catalog_pdf' } });
+                    if (oldPdf && oldPdf.value) {
+                        const oldPdfPath = path.join(__dirname, '../../public', oldPdf.value);
+                        if (fs.existsSync(oldPdfPath)) {
+                            fs.unlinkSync(oldPdfPath);
+                        }
+                    }
+                    await Settings.upsert({
+                        key: 'catalog_pdf',
+                        value: pdfPath
+                    });
+                }
             }
 
             // Log kaydı
@@ -161,6 +201,16 @@ const adminSettingsController = {
 
         } catch (error) {
             console.error('Admin settings update error:', error);
+
+            // Multer hatalarını yakala
+            if (error.code === 'LIMIT_FILE_SIZE') {
+                if (error.field === 'catalog_pdf') {
+                    return res.redirect('/admin/settings?error=pdf_size');
+                } else {
+                    return res.redirect('/admin/settings?error=file_size');
+                }
+            }
+
             res.redirect('/admin/settings?error=update');
         }
     }

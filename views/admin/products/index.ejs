@@ -1,15 +1,28 @@
+<!-- admin/products/index.ejs -->
 <div class="content-header">
   <h2 class="content-title">
     <i class="fas fa-couch"></i>
     Ürün Yönetimi
   </h2>
-  <a href="/admin/products/create" class="btn-furniture btn-primary-furniture">
-    <i class="fas fa-plus"></i>
-    Yeni Ürün
-  </a>
+  <div style="display: flex; gap: 10px;">
+    <!-- ✅ Süper Admin için Silinen Ürünler Switch -->
+    <% if (admin && admin.role === 'super_admin') { %>
+    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(139, 69, 19, 0.1); padding: 12px 20px; border-radius: 10px;">
+      <input class="form-check-input" type="checkbox" id="showDeletedToggle" style="margin-left: -0.3em; cursor: pointer; width: 50px; height: 25px;" <%= showDeleted ? 'checked' : '' %> onchange="window.location.href='/admin/products?showDeleted=' + (this.checked ? '1' : '0')">
+      <label class="form-check-label" for="showDeletedToggle" style="cursor: pointer; font-weight: 600; color: var(--walnut); user-select: none;">
+        <i class="fas fa-trash-restore"></i> Silinen Ürünleri Göster
+      </label>
+    </div>
+    <% } %>
+
+    <a href="/admin/products/create" class="btn-furniture btn-primary-furniture">
+      <i class="fas fa-plus"></i>
+      Yeni Ürün
+    </a>
+  </div>
 </div>
 
-<% if (products && products.length> 0) { %>
+<% if (products && products.length > 0) { %>
 <div class="table-responsive">
   <table class="table furniture-table">
     <thead>
@@ -24,24 +37,27 @@
       </tr>
     </thead>
     <tbody>
-      <% products.forEach(product=> { %>
-      <tr>
+      <% products.forEach(product => { %>
+      <tr <%= product.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
         <td>
-          <% let productImage='https://via.placeholder.com/60x60/8B4513/FFFFFF?text=?' ; if
-                                (product.images && product.images.length> 0) {
-                                productImage = product.images[0];
-                                } else if (settings && settings.default_product_image) {
-                                productImage = settings.default_product_image;
-                                }
-                                %>
+          <% let productImage = 'https://via.placeholder.com/60x60/8B4513/FFFFFF?text=?';
+             if (product.images && product.images.length > 0) {
+               productImage = product.images[0];
+             } else if (settings && settings.default_product_image) {
+               productImage = settings.default_product_image;
+             }
+          %>
           <img src="<%= productImage %>" alt="<%= product.name %>" class="product-thumb">
         </td>
-        <td><strong>
-            <%= product.name %>
-          </strong></td>
         <td>
-          <% if (product.categories && product.categories.length> 0) { %>
-          <% product.categories.forEach(category=> { %>
+          <strong><%= product.name %></strong>
+          <% if (product.visible === 0) { %>
+          <span class="badge bg-danger ms-2" style="font-size: 10px;">SİLİNDİ</span>
+          <% } %>
+        </td>
+        <td>
+          <% if (product.categories && product.categories.length > 0) { %>
+          <% product.categories.forEach(category => { %>
           <span class="category-badge" style="background-color: <%= category.color || '#8B4513' %>;">
             <%= category.name %>
           </span>
@@ -50,11 +66,13 @@
           <span class="text-muted">-</span>
           <% } %>
         </td>
+        <td><%= product.dimensions || '-' %></td>
         <td>
-          <%= product.dimensions || '-' %>
-        </td>
-        <td>
-          <% if (product.active === 1) { %>
+          <% if (product.visible === 0) { %>
+          <span class="status-badge" style="background: linear-gradient(45deg, #dc3545, #c82333); color: white;">
+            <i class="fas fa-trash"></i> Silinmiş
+          </span>
+          <% } else if (product.active === 1) { %>
           <span class="status-badge status-active">
             <i class="fas fa-check-circle"></i> Aktif
           </span>
@@ -64,11 +82,18 @@
           </span>
           <% } %>
         </td>
-        <td>
-          <%= new Date(product.createdAt).toLocaleDateString('tr-TR') %>
-        </td>
+        <td><%= new Date(product.createdAt).toLocaleDateString('tr-TR') %></td>
         <td>
           <div class="btn-group">
+            <% if (product.visible === 0) { %>
+            <!-- ✅ Geri Yükle Butonu -->
+            <form action="/admin/products/<%= product.id %>/restore" method="POST" style="display: inline;">
+              <button type="submit" class="btn btn-sm btn-outline-success" title="Geri Yükle">
+                <i class="fas fa-trash-restore"></i>
+              </button>
+            </form>
+            <% } else { %>
+            <!-- Normal İşlemler -->
             <a href="/admin/products/<%= product.id %>/edit" class="btn btn-sm btn-outline-primary" title="Düzenle">
               <i class="fas fa-edit"></i>
             </a>
@@ -77,6 +102,7 @@
                 <i class="fas fa-trash"></i>
               </button>
             </form>
+            <% } %>
           </div>
         </td>
       </tr>
@@ -87,11 +113,15 @@
 <% } else { %>
 <div class="text-center py-5">
   <i class="fas fa-inbox fa-5x mb-3" style="color: var(--walnut); opacity: 0.3;"></i>
-  <h4 style="color: var(--walnut);">Henüz ürün yok</h4>
+  <h4 style="color: var(--walnut);">
+    <%= showDeleted ? 'Silinmiş ürün yok' : 'Henüz ürün yok' %>
+  </h4>
+  <% if (!showDeleted) { %>
   <p class="text-muted">Yeni ürün eklemek için yukarıdaki butona tıklayın</p>
   <a href="/admin/products/create" class="btn-furniture btn-primary-furniture mt-3">
     <i class="fas fa-plus"></i>
     İlk Ürünü Ekle
   </a>
+  <% } %>
 </div>
 <% } %>

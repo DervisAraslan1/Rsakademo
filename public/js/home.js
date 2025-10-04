@@ -1,14 +1,17 @@
 // src/public/js/home.js
 document.addEventListener('DOMContentLoaded', function () {
+    // Mobilde kategori toggle'ları için event delegation
     if (window.innerWidth <= 768) {
-        const toggleButtons = document.querySelectorAll('.category-toggle');
-
-        toggleButtons.forEach(button => {
-            button.addEventListener('click', function (e) {
+        document.querySelectorAll('.category-toggle').forEach(btn => {
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
+
                 const categoryGroup = this.closest('.category-group');
-                categoryGroup.classList.toggle('active');
+                const children = categoryGroup.querySelector('.category-children');
+
+                children.classList.toggle('expanded');
+                this.classList.toggle('expanded');
             });
         });
     }

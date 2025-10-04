@@ -12,8 +12,16 @@ const adminProductController = {
             const limit = 20;
             const offset = (page - 1) * limit;
             const search = req.query.search || '';
+            const showDeleted = req.query.showDeleted === '1'; // ✅ Ekle
 
-            let whereCondition = { visible: 1 };
+            // ✅ Süper admin ise ve showDeleted aktifse visible: 0, değilse visible: 1
+            let whereCondition = {};
+            if (req.session.admin.role === 'super_admin' && showDeleted) {
+                whereCondition.visible = 0;
+            } else {
+                whereCondition.visible = 1;
+            }
+
             if (search) {
                 whereCondition.name = { [Op.like]: `%${search}%` };
             }
@@ -32,11 +40,8 @@ const adminProductController = {
 
             const totalPages = Math.ceil(count / limit);
 
-            // ✅ Products'ı parse et
             const parsedProducts = products.map(product => {
                 const productData = product.toJSON();
-
-                // Images'i parse et
                 if (typeof productData.images === 'string') {
                     try {
                         productData.images = JSON.parse(productData.images);
@@ -44,15 +49,12 @@ const adminProductController = {
                         productData.images = [];
                     }
                 }
-
                 if (!Array.isArray(productData.images)) {
                     productData.images = [];
                 }
-
                 return productData;
             });
 
-            // Success/error mesajları
             let success = null;
             let error = null;
 
@@ -64,12 +66,12 @@ const adminProductController = {
                     'notfound': 'Ürün bulunamadı',
                     'delete': 'Ürün kaldırılırken hata oluştu',
                     'create': 'Ürün oluşturulurken hata oluştu',
-                    'update': 'Ürün güncellenirken hata oluştu'
+                    'update': 'Ürün güncellenirken hata oluştu',
+                    'restore': 'Ürün geri yüklenirken hata oluştu'
                 };
                 error = errors[req.query.error] || 'Bir hata oluştu';
             }
 
-            // Settings'i al
             const settingsArray = await Settings.findAll();
             const settings = {};
             settingsArray.forEach(setting => {
@@ -80,8 +82,9 @@ const adminProductController = {
                 title: 'Ürün Yönetimi',
                 layout: 'admin/layout',
                 currentPage: 'products',
-                products: parsedProducts, // ✅ Parse edilmiş products
+                products: parsedProducts,
                 search,
+                showDeleted, // ✅ Ekle
                 pagination: {
                     currentPage: page,
                     totalPages,
@@ -96,13 +99,7 @@ const adminProductController = {
 
         } catch (error) {
             console.error('Admin products index error:', error);
-            res.status(500).render('admin/error', {
-                title: 'Hata',
-                layout: 'admin/layout',
-                currentPage: 'products',
-                message: 'Ürünler yüklenirken hata oluştu',
-                admin: req.session.admin
-            });
+            res.status(500).send('Ürünler yüklenirken hata oluştu');
         }
     },
 
@@ -470,6 +467,30 @@ const adminProductController = {
             });
         }
     },
+    restore: async (req, res) => {
+        try {
+            const productId = req.params.id;
+
+            const product = await Product.findByPk(productId);
+            if (!product) {
+                return res.redirect('/admin/products?error=notfound');
+            }
+
+            const oldValues = product.toJSON();
+
+            // Visible = 1 yap (geri yükle)
+            await product.update({ visible: 1 });
+
+            // Log kaydı
+            await Logs.logAction(Logs.ACTIONS.RESTORE, 'products', product.id, oldValues, { visible: 1 }, req);
+
+            res.redirect('/admin/products?success=' + encodeURIComponent('Ürün başarıyla geri yüklendi!'));
+
+        } catch (error) {
+            console.error('Admin product restore error:', error);
+            res.redirect('/admin/products?error=restore');
+        }
+    }
 };
 
 module.exports = adminProductController;

@@ -1,0 +1,92 @@
+<div class="content-header">
+  <h2 class="content-title">
+    <i class="fas fa-envelope"></i>
+    İletişim Mesajları
+  </h2>
+</div>
+
+<% if (contacts && contacts.length > 0) { %>
+<div class="card" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+  <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+    <div class="table-responsive">
+      <table class="table furniture-table">
+        <thead>
+          <tr>
+            <th>Durum</th>
+            <th>Ad Soyad</th>
+            <th>E-posta</th>
+            <th>Konu</th>
+            <th>Tarih</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% contacts.forEach(contact => { %>
+          <tr>
+            <td>
+              <% if (contact.status === 'new') { %>
+              <span class="status-badge" style="background: linear-gradient(45deg, #3498db, #2980b9); color: white;">
+                Yeni
+              </span>
+              <% } else if (contact.status === 'read') { %>
+              <span class="status-badge" style="background: linear-gradient(45deg, #f39c12, #e67e22); color: white;">
+                Okundu
+              </span>
+              <% } else { %>
+              <span class="status-badge" style="background: linear-gradient(45deg, #27ae60, #229954); color: white;">
+                Cevaplandı
+              </span>
+              <% } %>
+            </td>
+            <td style="font-weight: 600;">
+              <%= contact.name %>
+            </td>
+            <td>
+              <a href="mailto:<%= contact.email %>" style="color: var(--oak-brown); text-decoration: none;">
+                <%= contact.email %>
+              </a>
+            </td>
+            <td>
+              <%= contact.subject %>
+            </td>
+            <td style="color: var(--text-muted); font-size: 13px;">
+              <%= new Date(contact.createdAt).toLocaleString('tr-TR') %>
+            </td>
+            <td>
+              <div class="btn-group">
+                <a href="/admin/contacts/<%= contact.id %>" class="btn-sm btn-outline-primary">
+                  <i class="fas fa-eye"></i>
+                </a>
+                <form action="/admin/contacts/<%= contact.id %>/delete" method="POST" style="display: inline;">
+                  <button type="submit" class="btn-sm btn-outline-danger btn-delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<% } else { %>
+<div class="text-center py-5">
+  <i class="fas fa-inbox fa-5x mb-3" style="color: var(--walnut); opacity: 0.3;"></i>
+  <h4 style="color: var(--walnut);">Henüz mesaj bulunmuyor</h4>
+  <p class="text-muted">Müşterilerinizden gelen mesajlar burada görünecek</p>
+</div>
+<% } %>
+
+<style>
+  .status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+  }
+</style>

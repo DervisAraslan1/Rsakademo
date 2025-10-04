@@ -1,4 +1,3 @@
-<!-- src/views/pages/about.ejs -->
 <!DOCTYPE html>
 <html lang="tr">
 
@@ -6,26 +5,413 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hakkımızda - <%= title %></title>
-  <link rel="stylesheet" href="/public/css/page.css">
+  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #2c2c2c;
+      --accent-color: #c8b79c;
+      --accent-hover: #b9a589;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --bg-color: #fafafa;
+      --card-bg: #ffffff;
+      --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--primary-color);
+      background: var(--bg-color);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 0;
+      margin-bottom: 48px;
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      background: rgba(250, 250, 250, 0.8);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .logo img {
+      max-height: 48px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo a {
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s ease;
+    }
+
+    .logo a:hover {
+      color: var(--accent-color);
+    }
+
+    /* ✅ Hamburger Menu */
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.3s ease;
+      z-index: 1001;
+    }
+
+    .menu-toggle:hover {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--primary-color);
+      transition: all 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .menu-toggle:hover span {
+      background: white;
+    }
+
+    .menu-toggle.active span:nth-child(1) {
+      transform: rotate(45deg) translate(6px, 6px);
+    }
+
+    .menu-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(6px, -6px);
+    }
+
+    /* ✅ Sidebar Overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 60px;
+      margin-bottom: 80px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 120px;
+      height: fit-content;
+    }
+
+    .menu-section {
+      background: var(--card-bg);
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-light);
+      margin-bottom: 24px;
+      border: 1px solid var(--border-color);
+    }
+
+    .menu-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-color);
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 12px;
+    }
+
+    .menu-section-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 32px;
+      height: 2px;
+      background: var(--accent-color);
+    }
+
+    .category-main {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      display: block;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      -webkit-tap-highlight-color: rgba(200, 183, 156, 0.2);
+      touch-action: manipulation;
+    }
+
+    .category-main:hover {
+      color: var(--accent-color);
+      background: rgba(200, 183, 156, 0.08);
+      transform: translateX(4px);
+    }
+
+    .category-main.active {
+      color: var(--accent-color);
+      background: rgba(200, 183, 156, 0.15);
+      font-weight: 600;
+    }
+
+    .about-section {
+      background: var(--card-bg);
+      padding: 48px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-light);
+      border: 1px solid var(--border-color);
+    }
+
+    .about-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .about-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--primary-color);
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .about-content {
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+    }
+
+    .about-content p {
+      margin-bottom: 20px;
+    }
+
+    /* ✅ Mobil Responsive */
+    @media (max-width: 968px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      /* Hamburger menüyü göster */
+      .menu-toggle {
+        display: flex;
+      }
+
+      .sidebar-overlay {
+        display: none;
+      }
+
+      .sidebar-overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
+      .main-content {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      /* Sidebar'ı soldan açılır panel yap */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -320px;
+        width: 300px;
+        height: 100vh;
+        background: var(--bg-color);
+        z-index: 1000;
+        overflow-y: auto;
+        transition: left 0.3s ease;
+        padding: 20px;
+      }
+
+      .sidebar.active {
+        left: 0;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .menu-section {
+        padding: 24px;
+      }
+
+      .about-section {
+        padding: 24px;
+      }
+
+      .about-header h1 {
+        font-size: 24px;
+      }
+
+      .about-content {
+        font-size: 15px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        padding: 20px 0;
+        margin-bottom: 24px;
+      }
+
+      .logo {
+        font-size: 20px;
+      }
+
+      .logo img {
+        max-height: 36px;
+      }
+
+      .sidebar {
+        width: 280px;
+        left: -300px;
+      }
+
+      .about-section {
+        padding: 20px;
+      }
+
+      .about-header h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-  <div class="page-wrapper">
-    <!-- Geri Butonu -->
-    <a href="/" class="back-button">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      Ana Sayfa
-    </a>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <a href="/">
+          <% if (settings?.site_logo) { %>
+          <img src="<%= settings.site_logo %>" alt="<%= title %>">
+          <% } else { %>
+          <%= title %>
+          <% } %>
+        </a>
+      </div>
 
-    <div class="page-content">
-      <h1>HAKKIMIZDA</h1>
-      <div class="content-text">
-        <%- content %>
+      <!-- ✅ Hamburger Menu Button -->
+      <button class="menu-toggle" id="menuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </header>
+
+    <!-- ✅ Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-content">
+      <aside class="sidebar" id="sidebar">
+        <div class="menu-section">
+          <h3 class="menu-section-title">Menü</h3>
+          <nav>
+            <a href="/products" class="category-main">Tüm Ürünler</a>
+            <a href="/about" class="category-main active">Hakkımızda</a>
+            <a href="/favorites" class="category-main">Favoriler</a>
+            <a href="/contact" class="category-main">İletişim</a>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="about-section">
+        <div class="about-header">
+          <h1>Hakkımızda</h1>
+        </div>
+        <div class="about-content">
+          <%- content %>
+        </div>
       </div>
     </div>
   </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const menuToggle = document.getElementById('menuToggle');
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+
+      menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+        menuToggle.classList.toggle('active');
+        document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+      });
+
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+        menuToggle.classList.remove('active');
+        document.body.style.overflow = '';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          sidebar.classList.remove('active');
+          overlay.classList.remove('active');
+          menuToggle.classList.remove('active');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+  </script>
 </body>
 
 </html>

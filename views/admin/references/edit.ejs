@@ -1,0 +1,50 @@
+<div class="content-header">
+  <h2 class="content-title">
+    <i class="fas fa-edit"></i>
+    Referans Düzenle
+  </h2>
+  <a href="/admin/references" class="btn-furniture btn-outline-furniture">
+    <i class="fas fa-arrow-left"></i> Geri Dön
+  </a>
+</div>
+
+<form action="/admin/references/<%= reference.id %>/update" method="POST" enctype="multipart/form-data" class="furniture-form">
+  <div class="form-group">
+    <label for="name">Referans Adı</label>
+    <input type="text" name="name" id="name" class="form-control" value="<%= reference.name %>" required>
+  </div>
+
+  <div class="form-group">
+    <label for="order">Sıra</label>
+    <input type="number" name="order" id="order" class="form-control" value="<%= reference.order %>">
+  </div>
+
+  <div class="form-group">
+    <label>Mevcut Görsel</label><br>
+    <% if (reference.image) { %>
+    <img src="<%= reference.image %>" alt="<%= reference.name %>" class="img-thumbnail mb-2" width="150">
+    <% } else { %>
+    <span class="text-muted">Henüz görsel eklenmemiş</span>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="image">Yeni Görsel (isteğe bağlı)</label>
+    <input type="file" name="image" id="image" class="form-control" accept="image/*">
+  </div>
+
+  <div class="form-group form-check">
+    <input type="checkbox" name="is_active" id="is_active" class="form-check-input" <%= reference.is_active ? 'checked' : '' %>>
+    <label for="is_active" class="form-check-label">Aktif</label>
+  </div>
+
+  <% if (!reference.visible) { %>
+  <div class="alert alert-warning mt-3">
+    <i class="fas fa-exclamation-triangle"></i> Bu referans silinmiş durumda. Geri yüklemek için listeden “Geri Yükle” butonunu kullanabilirsiniz.
+  </div>
+  <% } %>
+
+  <button type="submit" class="btn-furniture btn-primary-furniture mt-3">
+    <i class="fas fa-save"></i> Güncelle
+  </button>
+</form>

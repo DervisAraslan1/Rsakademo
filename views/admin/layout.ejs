@@ -665,6 +665,13 @@
               Kategoriler
             </a>
           </li>
+          <li>
+            <a href="/admin/references" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'references') ? 'active' : '' %>">
+              <i class="fas fa-briefcase"></i>
+              Referanslar
+            </a>
+          </li>
+
           <!-- <li>
                         <a href="/admin/sliders"
                             class="<%= (typeof currentPage !== 'undefined' && currentPage === 'sliders') ? 'active' : '' %>">
@@ -679,11 +686,20 @@
             </a>
           </li>
           <li>
+            <a href="/admin/contacts" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'contacts') ? 'active' : '' %>">
+              <i class="fas fa-envelope"></i>
+              Mesajlar
+            </a>
+          </li>
+          <% if (typeof admin !== 'undefined' && admin && admin.role === 'super_admin') { %>
+          <li>
             <a href="/admin/logs" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'logs') ? 'active' : '' %>">
               <i class="fas fa-clipboard-list"></i>
               Loglar
+              <span style="background: var(--mahogany); color: white; font-size: 9px; padding: 2px 6px; border-radius: 10px; margin-left: 5px;">SÜPER ADMİN</span>
             </a>
           </li>
+          <% } %>
         </ul>
       </aside>
 

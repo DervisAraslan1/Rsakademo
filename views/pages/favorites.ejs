@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle %> - <%= settings?.site_name || 'RSAKA' %></title>
+  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #2c2c2c;
+      --accent-color: #c8b79c;
+      --accent-hover: #b9a589;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --bg-color: #fafafa;
+      --card-bg: #ffffff;
+      --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-heavy: 0 10px 25px rgba(0, 0, 0, 0.1);
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --favorite-color: #ef4444;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--primary-color);
+      background: var(--bg-color);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 0;
+      margin-bottom: 48px;
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      background: rgba(250, 250, 250, 0.8);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary-color);
+      letter-spacing: -0.5px;
+    }
+
+    .logo img {
+      max-height: 48px;
+      width: auto;
+    }
+
+    .logo a {
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s ease;
+    }
+
+    .logo a:hover {
+      color: var(--accent-color);
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 60px;
+      margin-bottom: 80px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 120px;
+      height: fit-content;
+    }
+
+    .menu-section {
+      background: var(--card-bg);
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-light);
+      margin-bottom: 24px;
+      border: 1px solid var(--border-color);
+    }
+
+    .menu-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-color);
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 12px;
+    }
+
+    .menu-section-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 32px;
+      height: 2px;
+      background: var(--accent-color);
+      border-radius: 1px;
+    }
+
+    .category-group {
+      margin-bottom: 4px;
+    }
+
+    .category-toggle {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-muted);
+      font-size: 12px;
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background: transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .category-toggle::before {
+      content: '▼';
+      transition: transform 0.3s ease;
+    }
+
+    .category-group.has-children .category-main {
+      padding-right: 35px;
+    }
+
+    .category-group.has-children .category-toggle {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .category-children {
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      padding-left: 20px;
+      border-left: 2px solid var(--border-color);
+      opacity: 0;
+    }
+
+    .category-children.expanded {
+      max-height: 500px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      opacity: 1;
+    }
+
+    @media (min-width: 769px) {
+      .category-group.has-children:hover .category-children {
+        max-height: 500px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        opacity: 1;
+      }
+    }
+
+    .category-main,
+    .category-child {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      display: block;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .category-child {
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+
+    .category-main:hover,
+    .category-child:hover {
+      color: var(--accent-color);
+      background: rgba(200, 183, 156, 0.08);
+      transform: translateX(4px);
+    }
+
+    .products-section {
+      min-height: 80vh;
+    }
+
+    .products-header {
+      margin-bottom: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+    }
+
+    .products-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--primary-color);
+      letter-spacing: -1px;
+    }
+
+    .products-count {
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 500;
+      background: var(--card-bg);
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 32px;
+      margin-bottom: 60px;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      position: relative;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      box-shadow: var(--shadow-heavy);
+      transform: translateY(-8px);
+    }
+
+    .product-image-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+
+    .product-image {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .btn-remove {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--favorite-color);
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-remove:hover {
+      background: #dc2626;
+      transform: scale(1.1);
+    }
+
+    .product-info {
+      padding: 24px;
+    }
+
+    .product-title {
+      font-size: 18px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      line-height: 1.4;
+      min-height: 50px;
+    }
+
+    .product-title a {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    .product-category {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .product-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: var(--primary-color);
+    }
+
+    @media (max-width: 968px) {
+      .main-content {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .sidebar {
+        position: relative;
+        top: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <a href="/">
+          <% if (settings?.site_logo) { %>
+          <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'RSAKA' %>">
+          <% } else { %>
+          <%= settings?.site_name || 'RSAKA' %>
+          <% } %>
+        </a>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="menu-section">
+          <h3 class="menu-section-title">Kategoriler</h3>
+          <nav class="categories-nav">
+            <div class="category-group">
+              <a href="/products" class="category-main">Tüm Ürünler</a>
+            </div>
+
+            <% if (categories && categories.length > 0) { %>
+            <% categories.forEach(category => { %>
+            <% const hasChildren = category.children && category.children.length > 0; %>
+            <div class="category-group <%= hasChildren ? 'has-children' : '' %>">
+              <div style="position: relative;">
+                <a href="/categories/<%= category.slug %>" class="category-main">
+                  <%= category.name %>
+                </a>
+                <% if (hasChildren) { %>
+                <span class="category-toggle" onclick="toggleCategory(this)"></span>
+                <% } %>
+              </div>
+
+              <% if (hasChildren) { %>
+              <div class="category-children">
+                <% category.children.forEach(child => { %>
+                <a href="/categories/<%= child.slug %>" class="category-child">
+                  <%= child.name %>
+                </a>
+                <% }) %>
+              </div>
+              <% } %>
+            </div>
+            <% }) %>
+            <% } %>
+          </nav>
+        </div>
+
+        <div class="menu-section">
+          <h3 class="menu-section-title">Bilgi</h3>
+          <nav>
+            <a href="/about" style="color: var(--text-muted); text-decoration: none; font-size: 15px; font-weight: 500; display: block; padding: 12px 16px; border-radius: var(--radius-sm);">Hakkımızda</a>
+            <a href="/favorites" style="color: var(--accent-color); background: rgba(200, 183, 156, 0.15); text-decoration: none; font-size: 15px; font-weight: 600; display: block; padding: 12px 16px; border-radius: var(--radius-sm);">Favoriler</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Favorites Section -->
+      <section class="products-section">
+        <div class="products-header">
+          <h1><%= pageTitle %></h1>
+          <span class="products-count" id="favCount">0 ürün</span>
+        </div>
+
+        <div class="products-grid" id="favoritesGrid">
+          <div class="empty-state" id="emptyState">
+            <h3>Favori Ürününüz Yok</h3>
+            <p>Beğendiğiniz ürünleri favorilere ekleyerek daha sonra kolayca ulaşabilirsiniz.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    window.settings = {
+      default_product_image: '<%= settings?.default_product_image || "" %>',
+      site_name: '<%= settings?.site_name || "RSAKA" %>'
+    };
+
+    let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+    function toggleCategory(toggleBtn) {
+      if (window.innerWidth <= 768) {
+        const categoryGroup = toggleBtn.closest('.category-group');
+        const children = categoryGroup.querySelector('.category-children');
+        children.classList.toggle('expanded');
+        toggleBtn.classList.toggle('expanded');
+      }
+    }
+
+    async function loadFavorites() {
+      const grid = document.getElementById('favoritesGrid');
+      const emptyState = document.getElementById('emptyState');
+      const favCount = document.getElementById('favCount');
+
+      if (favorites.length === 0) {
+        emptyState.style.display = 'block';
+        favCount.textContent = '0 ürün';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      favCount.textContent = `${favorites.length} ürün`;
+
+      try {
+        const response = await fetch('/products/api/by-ids', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            ids: favorites
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.products) {
+          grid.innerHTML = data.products.map(product => createProductCard(product)).join('');
+        }
+      } catch (error) {
+        console.error('Favoriler yüklenirken hata:', error);
+      }
+    }
+
+    function createProductCard(product) {
+      let productImage = window.settings?.default_product_image || 'https://via.placeholder.com/300';
+
+      if (product.images) {
+        if (typeof product.images === 'string') {
+          try {
+            const images = JSON.parse(product.images);
+            productImage = images[0] || productImage;
+          } catch (e) {
+            productImage = product.images;
+          }
+        } else if (Array.isArray(product.images) && product.images[0]) {
+          productImage = product.images[0];
+        }
+      }
+
+      const price = product.price ? `₺${parseFloat(product.price).toLocaleString('tr-TR', {minimumFractionDigits: 2})}` : '';
+      const categoryName = product.categories && product.categories[0] ? product.categories[0].name : 'Genel';
+
+      return `
+        <div class="product-card" onclick="window.location.href='/products/${product.slug}'">
+          <div class="product-image-wrapper">
+            <img src="${productImage}" alt="${product.name}" class="product-image">
+            <button class="btn-remove" onclick="event.stopPropagation(); removeFavorite(${product.id})">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="product-info">
+            <h3 class="product-title">
+              <a href="/products/${product.slug}">${product.name}</a>
+            </h3>
+            <div class="product-category">${categoryName}</div>
+            ${price ? `<div class="product-price">${price}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function removeFavorite(productId) {
+      const index = favorites.indexOf(productId);
+      if (index > -1) {
+        favorites.splice(index, 1);
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+
+        // Kartı DOM'dan kaldır
+        const card = event.target.closest('.product-card');
+        card.style.transform = 'scale(0.8)';
+        card.style.opacity = '0';
+
+        setTimeout(() => {
+          card.remove();
+
+          // Favoriler sayısını güncelle
+          const favCount = document.getElementById('favCount');
+          favCount.textContent = `${favorites.length} ürün`;
+
+          // Eğer hiç favori kalmadıysa empty state göster
+          if (favorites.length === 0) {
+            const grid = document.getElementById('favoritesGrid');
+            const emptyState = document.getElementById('emptyState');
+            grid.innerHTML = '';
+            grid.appendChild(emptyState);
+            emptyState.style.display = 'block';
+          }
+        }, 300);
+
+        showNotification('Ürün favorilerden çıkarıldı', 'info');
+      }
+    }
+
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.textContent = message;
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        font-size: 14px;
+        font-weight: 500;
+      `;
+
+      document.body.appendChild(notification);
+      setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+      setTimeout(() => {
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => document.body.removeChild(notification), 300);
+      }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFavorites);
+  </script>
+</body>
+
+</html>

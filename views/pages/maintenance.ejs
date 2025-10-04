@@ -1,0 +1,186 @@
+<!-- src/views/pages/maintenance.ejs -->
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - <%= settings.site_name %></title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .maintenance-container {
+      max-width: 600px;
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      padding: 60px 40px;
+      text-align: center;
+    }
+
+    .logo {
+      margin-bottom: 30px;
+    }
+
+    .logo img {
+      max-height: 80px;
+      width: auto;
+    }
+
+    .logo h1 {
+      font-size: 32px;
+      color: #8B4513;
+      font-weight: 700;
+    }
+
+    .icon {
+      font-size: 80px;
+      color: #f39c12;
+      margin-bottom: 30px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    h1 {
+      font-size: 36px;
+      color: #2c3e50;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    p {
+      font-size: 18px;
+      color: #7f8c8d;
+      line-height: 1.8;
+      margin-bottom: 30px;
+    }
+
+    .contact-info {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 25px;
+      margin-top: 40px;
+    }
+
+    .contact-info h3 {
+      color: #8B4513;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+      color: #34495e;
+      font-weight: 500;
+    }
+
+    .contact-item i {
+      color: #8B4513;
+      font-size: 18px;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #8B4513;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 30px auto;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+  <div class="maintenance-container">
+    <div class="logo">
+      <% if (settings.site_logo) { %>
+      <img src="<%= settings.site_logo %>" alt="<%= settings.site_name %>">
+      <% } else { %>
+      <h1><%= settings.site_name %></h1>
+      <% } %>
+    </div>
+
+    <div class="icon">
+      <i class="fas fa-hard-hat"></i>
+    </div>
+
+    <h1>Yapım Aşamasındayız!</h1>
+
+    <p>
+      Sitemiz şu anda yenileniyor. En kısa sürede sizlerle olacağız.
+      Anlayışınız için teşekkür ederiz.
+    </p>
+
+    <div class="spinner"></div>
+
+    <% if (settings.contact_email || settings.contact_phone) { %>
+    <div class="contact-info">
+      <h3>
+        <i class="fas fa-envelope"></i> Bize Ulaşın
+      </h3>
+      <% if (settings.contact_email) { %>
+      <div class="contact-item">
+        <i class="fas fa-at"></i>
+        <a href="mailto:<%= settings.contact_email %>" style="color: #34495e; text-decoration: none;">
+          <%= settings.contact_email %>
+        </a>
+      </div>
+      <% } %>
+      <% if (settings.contact_phone) { %>
+      <div class="contact-item">
+        <i class="fas fa-phone"></i>
+        <a href="tel:<%= settings.contact_phone %>" style="color: #34495e; text-decoration: none;">
+          <%= settings.contact_phone %>
+        </a>
+      </div>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+</body>
+
+</html>

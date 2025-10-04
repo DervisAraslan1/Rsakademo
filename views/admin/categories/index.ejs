@@ -3,10 +3,22 @@
     <i class="fas fa-tags"></i>
     Kategori Yönetimi
   </h2>
-  <a href="/admin/categories/create" class="btn-furniture btn-primary-furniture">
-    <i class="fas fa-plus"></i>
-    Yeni Kategori
-  </a>
+  <div style="display: flex; gap: 10px;">
+    <!-- Süper Admin için Silinen Kategoriler Switch -->
+    <% if (admin && admin.role === 'super_admin') { %>
+    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(139, 69, 19, 0.1); padding: 12px 20px; border-radius: 10px;">
+      <input class="form-check-input" type="checkbox" id="showDeletedToggle" style="margin-left: -0.3em; cursor: pointer; width: 50px; height: 25px;" <%= showDeleted ? 'checked' : '' %> onchange="window.location.href='/admin/categories?showDeleted=' + (this.checked ? '1' : '0')">
+      <label class="form-check-label" for="showDeletedToggle" style="cursor: pointer; font-weight: 600; color: var(--walnut); user-select: none;">
+        <i class="fas fa-trash-restore"></i> Silinen Kategorileri Göster
+      </label>
+    </div>
+    <% } %>
+
+    <a href="/admin/categories/create" class="btn-furniture btn-primary-furniture">
+      <i class="fas fa-plus"></i>
+      Yeni Kategori
+    </a>
+  </div>
 </div>
 
 <% if (categories && categories.length > 0) { %>
@@ -24,8 +36,13 @@
     </thead>
     <tbody>
       <% categories.forEach(category => { %>
-      <tr>
-        <td><strong><%= category.name %></strong></td>
+      <tr <%= category.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
+        <td>
+          <strong><%= category.name %></strong>
+          <% if (category.visible === 0) { %>
+          <span class="badge bg-danger ms-2" style="font-size: 10px;">SİLİNDİ</span>
+          <% } %>
+        </td>
         <td>
           <% if (category.parent) { %>
           <span class="badge" style="background: var(--cedar); color: white; padding: 6px 10px; border-radius: 15px; font-size: 11px;">
@@ -56,6 +73,15 @@
         </td>
         <td>
           <div class="btn-group">
+            <% if (category.visible === 0) { %>
+            <!-- Geri Yükle Butonu -->
+            <form action="/admin/categories/<%= category.id %>/restore" method="POST" style="display: inline;">
+              <button type="submit" class="btn btn-sm btn-outline-success" title="Geri Yükle">
+                <i class="fas fa-trash-restore"></i>
+              </button>
+            </form>
+            <% } else { %>
+            <!-- Normal İşlemler -->
             <button type="button" class="btn btn-sm btn-outline-secondary btn-parent" data-id="<%= category.id %>" data-name="<%= category.name %>" data-parent="<%= category.parent_id || '' %>" title="Üst Kategori">
               <i class="fas fa-sitemap"></i>
             </button>
@@ -65,6 +91,7 @@
             <a href="/admin/categories/<%= category.id %>/delete" class="btn btn-sm btn-outline-danger" title="Sil">
               <i class="fas fa-trash"></i>
             </a>
+            <% } %>
           </div>
         </td>
       </tr>
@@ -75,12 +102,16 @@
 <% } else { %>
 <div class="text-center py-5">
   <i class="fas fa-tags fa-5x mb-3" style="color: var(--walnut); opacity: 0.3;"></i>
-  <h4 style="color: var(--walnut);">Henüz kategori yok</h4>
+  <h4 style="color: var(--walnut);">
+    <%= showDeleted ? 'Silinmiş kategori yok' : 'Henüz kategori yok' %>
+  </h4>
+  <% if (!showDeleted) { %>
   <p class="text-muted">Yeni kategori eklemek için yukarıdaki butona tıklayın</p>
   <a href="/admin/categories/create" class="btn-furniture btn-primary-furniture mt-3">
     <i class="fas fa-plus"></i>
     İlk Kategoriyi Ekle
   </a>
+  <% } %>
 </div>
 <% } %>
 

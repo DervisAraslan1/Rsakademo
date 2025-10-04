@@ -8,7 +8,8 @@
     "dev": "nodemon app.js",
     "stop": "pkill -f \"node app.js\" || pkill -f \"nodemon app.js\"",
     "restart": "npm run stop && npm run start",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:linux": "wsl nexe app.js -t linux-x64-22.0.0 --output app --build"
   },
   "keywords": [
     "mobilya",
