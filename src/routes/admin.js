@@ -84,7 +84,7 @@ router.post('/contacts/:id/status', contactController.adminUpdateStatus);
 // ✅ Reference Management
 router.get('/references', adminReferenceController.index);
 router.get('/references/create', adminReferenceController.create);
-router.post('/references', uploadMiddleware.single('image'), adminReferenceController.store);
+router.post('/references', uploadMiddleware.single('image'), adminReferenceController.store); // ✅ /store kaldırıldı
 router.get('/references/:id/edit', adminReferenceController.edit);
 router.post('/references/:id/update', uploadMiddleware.single('image'), adminReferenceController.update);
 router.post('/references/:id/delete', adminReferenceController.destroy);

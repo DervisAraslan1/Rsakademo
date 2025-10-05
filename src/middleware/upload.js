@@ -22,6 +22,8 @@ const storage = multer.diskStorage({
             uploadPath += 'products/';
         } else if (file.fieldname === 'image' && req.path.includes('categories')) {
             uploadPath += 'categories/';
+        } else if (file.fieldname === 'image' && req.path.includes('references')) {
+            uploadPath += 'references/'; // ✅ Referanslar için özel klasör
         } else if (file.fieldname.includes('slider')) {
             uploadPath += 'sliders/';
         } else {

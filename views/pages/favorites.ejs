@@ -78,6 +78,71 @@
       color: var(--accent-color);
     }
 
+    /* ✅ Hamburger Menu */
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.3s ease;
+      z-index: 1001;
+    }
+
+    .menu-toggle:hover {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--primary-color);
+      transition: all 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .menu-toggle:hover span {
+      background: white;
+    }
+
+    .menu-toggle.active span:nth-child(1) {
+      transform: rotate(45deg) translate(6px, 6px);
+    }
+
+    .menu-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(6px, -6px);
+    }
+
+    /* ✅ Sidebar Overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+    }
+
     .main-content {
       display: grid;
       grid-template-columns: 300px 1fr;
@@ -124,6 +189,14 @@
 
     .category-group {
       margin-bottom: 4px;
+      position: relative;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
     }
 
     .category-toggle {
@@ -151,6 +224,10 @@
       transition: transform 0.3s ease;
     }
 
+    .category-toggle.expanded::before {
+      transform: rotate(180deg);
+    }
+
     .category-group.has-children .category-main {
       padding-right: 35px;
     }
@@ -176,12 +253,16 @@
       opacity: 1;
     }
 
-    @media (min-width: 769px) {
+    @media (min-width: 969px) {
       .category-group.has-children:hover .category-children {
         max-height: 500px;
         padding-top: 8px;
         padding-bottom: 8px;
         opacity: 1;
+      }
+
+      .category-group.has-children:hover .category-toggle::before {
+        transform: rotate(180deg);
       }
     }
 
@@ -201,12 +282,21 @@
     .category-child {
       font-size: 14px;
       padding: 8px 12px;
+      margin-bottom: 2px;
     }
 
     .category-main:hover,
     .category-child:hover {
       color: var(--accent-color);
       background: rgba(200, 183, 156, 0.08);
+      transform: translateX(4px);
+    }
+
+    .category-main.active,
+    .category-child.active {
+      color: var(--accent-color);
+      background: rgba(200, 183, 156, 0.15);
+      font-weight: 600;
       transform: translateX(4px);
     }
 
@@ -250,7 +340,7 @@
       background: var(--card-bg);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      transition: all 0.3s ease;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
       position: relative;
       border: 1px solid var(--border-color);
       cursor: pointer;
@@ -259,6 +349,7 @@
     .product-card:hover {
       box-shadow: var(--shadow-heavy);
       transform: translateY(-8px);
+      border-color: rgba(200, 183, 156, 0.3);
     }
 
     .product-image-wrapper {
@@ -276,6 +367,11 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .product-card:hover .product-image {
+      transform: scale(1.05);
     }
 
     .btn-remove {
@@ -285,20 +381,30 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: var(--favorite-color);
-      color: white;
-      border: none;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--favorite-color);
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+      opacity: 0;
+      transform: translateX(20px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-card:hover .btn-remove {
+      opacity: 1;
+      transform: translateX(0);
     }
 
     .btn-remove:hover {
-      background: #dc2626;
+      background: var(--favorite-color);
+      color: white;
       transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
     }
 
     .product-info {
@@ -311,11 +417,20 @@
       font-weight: 600;
       line-height: 1.4;
       min-height: 50px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .product-title a {
       color: var(--primary-color);
       text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .product-title a:hover {
+      color: var(--accent-color);
     }
 
     .product-category {
@@ -324,6 +439,7 @@
       margin-bottom: 16px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      font-weight: 500;
     }
 
     .product-price {
@@ -336,6 +452,7 @@
       text-align: center;
       padding: 80px 20px;
       color: var(--text-muted);
+      grid-column: 1 / -1;
     }
 
     .empty-state h3 {
@@ -344,15 +461,138 @@
       color: var(--primary-color);
     }
 
+    @media (max-width: 1200px) {
+      .main-content {
+        grid-template-columns: 280px 1fr;
+        gap: 40px;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 24px;
+      }
+    }
+
     @media (max-width: 968px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+
+      .sidebar-overlay {
+        display: none;
+      }
+
+      .sidebar-overlay.active {
+        display: block;
+        opacity: 1;
+      }
+
       .main-content {
         grid-template-columns: 1fr;
         gap: 32px;
       }
 
       .sidebar {
-        position: relative;
+        position: fixed;
         top: 0;
+        left: -320px;
+        width: 300px;
+        height: 100vh;
+        background: var(--bg-color);
+        z-index: 1000;
+        overflow-y: auto;
+        transition: left 0.3s ease;
+        padding: 20px;
+      }
+
+      .sidebar.active {
+        left: 0;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .menu-section {
+        padding: 24px;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px;
+      }
+
+      .products-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .products-header h1 {
+        font-size: 24px;
+      }
+
+      .product-card {
+        cursor: pointer;
+        -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+      }
+
+      .product-info {
+        padding: 16px;
+      }
+
+      .product-title {
+        font-size: 14px;
+        min-height: 38px;
+      }
+
+      .product-category {
+        font-size: 11px;
+        margin-bottom: 8px;
+      }
+
+      .product-price {
+        font-size: 16px;
+      }
+
+      .btn-remove {
+        opacity: 1;
+        transform: translateX(0);
+        width: 40px;
+        height: 40px;
+        -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+      }
+
+      .category-main,
+      .category-child {
+        cursor: pointer;
+        -webkit-tap-highlight-color: rgba(200, 183, 156, 0.2);
+        touch-action: manipulation;
+      }
+
+      .category-toggle {
+        pointer-events: auto !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        padding: 20px 0;
+        margin-bottom: 24px;
+      }
+
+      .logo {
+        font-size: 20px;
+      }
+
+      .logo img {
+        max-height: 36px;
+      }
+
+      .sidebar {
+        width: 280px;
+        left: -300px;
       }
     }
   </style>
@@ -370,28 +610,39 @@
           <% } %>
         </a>
       </div>
+
+      <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </header>
 
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
     <div class="main-content">
-      <!-- Sidebar -->
-      <aside class="sidebar">
+      <aside class="sidebar" id="sidebar">
         <div class="menu-section">
           <h3 class="menu-section-title">Kategoriler</h3>
           <nav class="categories-nav">
             <div class="category-group">
-              <a href="/products" class="category-main">Tüm Ürünler</a>
+              <div class="category-header">
+                <a href="/products" class="category-main">Tüm Ürünler</a>
+              </div>
             </div>
 
             <% if (categories && categories.length > 0) { %>
             <% categories.forEach(category => { %>
             <% const hasChildren = category.children && category.children.length > 0; %>
-            <div class="category-group <%= hasChildren ? 'has-children' : '' %>">
-              <div style="position: relative;">
+            <% const groupClasses = []; if (hasChildren) groupClasses.push('has-children'); %>
+
+            <div class="category-group <%= groupClasses.join(' ') %>">
+              <div class="category-header">
                 <a href="/categories/<%= category.slug %>" class="category-main">
                   <%= category.name %>
                 </a>
                 <% if (hasChildren) { %>
-                <span class="category-toggle" onclick="toggleCategory(this)"></span>
+                <span class="category-toggle"></span>
                 <% } %>
               </div>
 
@@ -409,17 +660,8 @@
             <% } %>
           </nav>
         </div>
-
-        <div class="menu-section">
-          <h3 class="menu-section-title">Bilgi</h3>
-          <nav>
-            <a href="/about" style="color: var(--text-muted); text-decoration: none; font-size: 15px; font-weight: 500; display: block; padding: 12px 16px; border-radius: var(--radius-sm);">Hakkımızda</a>
-            <a href="/favorites" style="color: var(--accent-color); background: rgba(200, 183, 156, 0.15); text-decoration: none; font-size: 15px; font-weight: 600; display: block; padding: 12px 16px; border-radius: var(--radius-sm);">Favoriler</a>
-          </nav>
-        </div>
       </aside>
 
-      <!-- Favorites Section -->
       <section class="products-section">
         <div class="products-header">
           <h1><%= pageTitle %></h1>
@@ -444,13 +686,26 @@
 
     let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
 
-    function toggleCategory(toggleBtn) {
-      if (window.innerWidth <= 768) {
-        const categoryGroup = toggleBtn.closest('.category-group');
-        const children = categoryGroup.querySelector('.category-children');
-        children.classList.toggle('expanded');
-        toggleBtn.classList.toggle('expanded');
-      }
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      const menuToggle = document.getElementById('menuToggle');
+
+      sidebar.classList.toggle('active');
+      overlay.classList.toggle('active');
+      menuToggle.classList.toggle('active');
+      document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+    }
+
+    function closeSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      const menuToggle = document.getElementById('menuToggle');
+
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      menuToggle.classList.remove('active');
+      document.body.style.overflow = '';
     }
 
     async function loadFavorites() {
@@ -535,7 +790,6 @@
         favorites.splice(index, 1);
         localStorage.setItem('favorites', JSON.stringify(favorites));
 
-        // Kartı DOM'dan kaldır
         const card = event.target.closest('.product-card');
         card.style.transform = 'scale(0.8)';
         card.style.opacity = '0';
@@ -543,11 +797,9 @@
         setTimeout(() => {
           card.remove();
 
-          // Favoriler sayısını güncelle
           const favCount = document.getElementById('favCount');
           favCount.textContent = `${favorites.length} ürün`;
 
-          // Eğer hiç favori kalmadıysa empty state göster
           if (favorites.length === 0) {
             const grid = document.getElementById('favoritesGrid');
             const emptyState = document.getElementById('emptyState');
@@ -588,7 +840,28 @@
       }, 3000);
     }
 
-    document.addEventListener('DOMContentLoaded', loadFavorites);
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFavorites();
+
+      document.querySelectorAll('.category-toggle').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.innerWidth <= 968) {
+            const categoryGroup = this.closest('.category-group');
+            const children = categoryGroup.querySelector('.category-children');
+            children.classList.toggle('expanded');
+            this.classList.toggle('expanded');
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSidebar();
+        }
+      });
+    });
   </script>
 </body>
 

@@ -4,28 +4,29 @@ const fs = require('fs');
 const path = require('path');
 
 const referenceController = {
-    // 🔹 Referans listesi
+    // Referans listesi
     index: async (req, res) => {
         try {
-            const references = await Reference.findAll({
-                order: [['order', 'ASC']]
-            });
             const showDeleted = req.query.showDeleted === '1';
+
+            const references = await Reference.findAll({
+                where: showDeleted ? {} : { visible: true },
+                order: [['order', 'ASC'], ['createdAt', 'DESC']]
+            });
 
             res.render('admin/references/index', {
                 currentPage: 'references',
                 layout: 'admin/layout',
                 references,
-                showDeleted,
+                showDeleted
             });
         } catch (error) {
-            console.error('❌ Referans listelenirken hata:', error);
-            req.flash('error', 'Referanslar yüklenirken bir hata oluştu');
+            console.error('Referans listesi hatası:', error);
             res.redirect('/admin/dashboard');
         }
     },
 
-    // 🔹 Yeni referans formu
+    // Yeni referans formu
     create: (req, res) => {
         res.render('admin/references/create', {
             title: 'Yeni Referans Ekle',
@@ -34,35 +35,34 @@ const referenceController = {
         });
     },
 
-    // 🔹 Yeni referans kaydet
+    // Yeni referans kaydet
     store: async (req, res) => {
         try {
             const { name, order, is_active } = req.body;
-            const image = req.file ? `/uploads/${req.file.filename}` : null;
+
+            const image = req.file ? `/uploads/references/${req.file.filename}` : null;
+            const orderValue = order && !isNaN(order) ? parseInt(order) : 0;
 
             await Reference.create({
-                name,
-                order,
-                image,
+                name: name.trim(),
+                order: orderValue,
+                image: image,
                 is_active: is_active === 'on',
                 visible: true
             });
 
-            req.flash('success', 'Referans başarıyla eklendi');
             res.redirect('/admin/references');
         } catch (error) {
-            console.error('❌ Referans eklenirken hata:', error);
-            req.flash('error', 'Referans eklenirken bir hata oluştu');
-            res.redirect('/admin/references');
+            console.error('Referans kaydetme hatası:', error);
+            res.redirect('/admin/references/create');
         }
     },
 
-    // 🔹 Referans düzenleme formu
+    // Referans düzenleme formu
     edit: async (req, res) => {
         try {
             const reference = await Reference.findByPk(req.params.id);
             if (!reference) {
-                req.flash('error', 'Referans bulunamadı');
                 return res.redirect('/admin/references');
             }
 
@@ -73,80 +73,78 @@ const referenceController = {
                 reference
             });
         } catch (error) {
-            console.error('❌ Referans düzenleme sayfası hatası:', error);
-            req.flash('error', 'Bir hata oluştu');
+            console.error('Referans düzenleme hatası:', error);
             res.redirect('/admin/references');
         }
     },
 
-    // 🔹 Referans güncelle
+    // Referans güncelle
     update: async (req, res) => {
         try {
             const reference = await Reference.findByPk(req.params.id);
             if (!reference) {
-                req.flash('error', 'Referans bulunamadı');
                 return res.redirect('/admin/references');
             }
 
             const { name, order, is_active } = req.body;
-            const image = req.file ? `/uploads/${req.file.filename}` : reference.image;
 
-            // Eski resmi sil
-            if (req.file && reference.image && fs.existsSync(path.join('public', reference.image))) {
-                fs.unlinkSync(path.join('public', reference.image));
+            let newImage = reference.image;
+            if (req.file) {
+                newImage = `/uploads/references/${req.file.filename}`;
+
+                if (reference.image) {
+                    const oldImagePath = path.join(__dirname, '../../public', reference.image);
+                    if (fs.existsSync(oldImagePath)) {
+                        fs.unlinkSync(oldImagePath);
+                    }
+                }
             }
 
+            const orderValue = order && !isNaN(order) ? parseInt(order) : reference.order;
+
             await reference.update({
-                name,
-                order,
-                image,
+                name: name.trim(),
+                order: orderValue,
+                image: newImage,
                 is_active: is_active === 'on'
             });
 
-            req.flash('success', 'Referans başarıyla güncellendi');
             res.redirect('/admin/references');
         } catch (error) {
-            console.error('❌ Referans güncellenirken hata:', error);
-            req.flash('error', 'Referans güncellenirken bir hata oluştu');
-            res.redirect('/admin/references');
+            console.error('Referans güncelleme hatası:', error);
+            res.redirect(`/admin/references/${req.params.id}/edit`);
         }
     },
 
-    // 🔹 Referansı görünmez (silinmiş gibi) yap
+    // Referansı sil (gizle)
     destroy: async (req, res) => {
         try {
             const reference = await Reference.findByPk(req.params.id);
             if (!reference) {
-                req.flash('error', 'Referans bulunamadı');
                 return res.redirect('/admin/references');
             }
 
             await reference.update({ visible: false });
-            req.flash('success', 'Referans başarıyla gizlendi');
             res.redirect('/admin/references');
         } catch (error) {
-            console.error('❌ Referans silinirken hata:', error);
-            req.flash('error', 'Referans silinirken bir hata oluştu');
+            console.error('Referans silme hatası:', error);
             res.redirect('/admin/references');
         }
     },
 
-    // 🔹 Silinen referansı geri yükle
+    // Referansı geri yükle
     restore: async (req, res) => {
         try {
             const reference = await Reference.findByPk(req.params.id);
             if (!reference) {
-                req.flash('error', 'Referans bulunamadı');
                 return res.redirect('/admin/references');
             }
 
             await reference.update({ visible: true });
-            req.flash('success', 'Referans başarıyla geri yüklendi');
-            res.redirect('/admin/references');
+            res.redirect('/admin/references?showDeleted=1');
         } catch (error) {
-            console.error('❌ Referans geri yüklenirken hata:', error);
-            req.flash('error', 'Referans geri yüklenirken bir hata oluştu');
-            res.redirect('/admin/references');
+            console.error('Referans geri yükleme hatası:', error);
+            res.redirect('/admin/references?showDeleted=1');
         }
     }
 };

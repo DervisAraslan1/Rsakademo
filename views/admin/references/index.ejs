@@ -25,34 +25,43 @@
   <table class="table furniture-table">
     <thead>
       <tr>
-        <th>Görsel</th>
-        <th>Başlık</th>
-        <th>Açıklama</th>
+        <th style="width: 80px;">Sıra</th>
+        <th style="width: 100px;">Görsel</th>
+        <th>Referans Adı</th>
         <th>Durum</th>
         <th>Oluşturulma</th>
-        <th>İşlemler</th>
+        <th style="width: 150px;">İşlemler</th>
       </tr>
     </thead>
     <tbody>
       <% references.forEach(ref => { %>
-      <tr <%= ref.visible === 0 ? 'style="opacity: 0.6; background: rgba(192,64,0,0.05);"' : '' %>>
-        <td>
-          <% let refImage = ref.image || 'https://via.placeholder.com/80x80/8B4513/FFFFFF?text=?'; %>
-          <img src="<%= refImage %>" alt="<%= ref.title %>" class="product-thumb">
+      <tr <%= ref.visible === false || ref.visible === 0 ? 'style="opacity: 0.6; background: rgba(192,64,0,0.05);"' : '' %>>
+        <td class="text-center">
+          <span class="badge" style="background: var(--oak-brown); color: white; font-size: 14px; padding: 8px 12px;">
+            <%= ref.order %>
+          </span>
         </td>
         <td>
-          <strong><%= ref.title %></strong>
-          <% if (ref.visible === 0) { %>
+          <% if (ref.image) { %>
+          <img src="<%= ref.image %>" alt="<%= ref.name %>" class="product-thumb" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(139, 69, 19, 0.2);">
+          <% } else { %>
+          <div style="width: 80px; height: 80px; background: rgba(139, 69, 19, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-image" style="color: var(--walnut); font-size: 24px; opacity: 0.3;"></i>
+          </div>
+          <% } %>
+        </td>
+        <td>
+          <strong style="color: var(--walnut);"><%= ref.name %></strong>
+          <% if (ref.visible === false || ref.visible === 0) { %>
           <span class="badge bg-danger ms-2" style="font-size: 10px;">SİLİNDİ</span>
           <% } %>
         </td>
-        <td><%= ref.description ? ref.description.substring(0, 60) + '...' : '-' %></td>
         <td>
-          <% if (ref.visible === 0) { %>
+          <% if (ref.visible === false || ref.visible === 0) { %>
           <span class="status-badge" style="background: linear-gradient(45deg,#dc3545,#c82333); color: white;">
             <i class="fas fa-trash"></i> Silinmiş
           </span>
-          <% } else if (ref.active === 1) { %>
+          <% } else if (ref.is_active === true || ref.is_active === 1) { %>
           <span class="status-badge status-active">
             <i class="fas fa-check-circle"></i> Aktif
           </span>
@@ -62,21 +71,26 @@
           </span>
           <% } %>
         </td>
-        <td><%= new Date(ref.createdAt).toLocaleDateString('tr-TR') %></td>
+        <td>
+          <i class="fas fa-calendar-alt" style="color: var(--walnut); opacity: 0.5; margin-right: 5px;"></i>
+          <%= new Date(ref.createdAt).toLocaleDateString('tr-TR') %>
+        </td>
         <td>
           <div class="btn-group">
-            <% if (ref.visible === 0) { %>
+            <% if (ref.visible === false || ref.visible === 0) { %>
+            <% if (admin && admin.role === 'super_admin') { %>
             <form action="/admin/references/<%= ref.id %>/restore" method="POST" style="display:inline;">
-              <button type="submit" class="btn btn-sm btn-outline-success" title="Geri Yükle">
-                <i class="fas fa-trash-restore"></i>
+              <button type="submit" class="btn btn-sm btn-outline-success" title="Geri Yükle" onclick="return confirm('Bu referansı geri yüklemek istediğinize emin misiniz?')">
+                <i class="fas fa-trash-restore"></i> Geri Yükle
               </button>
             </form>
+            <% } %>
             <% } else { %>
             <a href="/admin/references/<%= ref.id %>/edit" class="btn btn-sm btn-outline-primary" title="Düzenle">
               <i class="fas fa-edit"></i>
             </a>
-            <form action="/admin/references/<%= ref.id %>/delete" method="POST" style="display:inline;">
-              <button type="submit" class="btn btn-sm btn-outline-danger" title="Kaldır">
+            <form action="/admin/references/<%= ref.id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Bu referansı silmek istediğinize emin misiniz?')">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
                 <i class="fas fa-trash"></i>
               </button>
             </form>

@@ -1,4 +1,4 @@
-// app.js
+// app.js - sadece public path değişikliği
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
@@ -7,6 +7,9 @@ const cors = require('cors');
 const helmet = require('helmet');
 require('dotenv').config();
 const expressLayouts = require("express-ejs-layouts");
+
+// pkg kontrolü
+const isPackaged = typeof process.pkg !== 'undefined';
 
 // Database and Models
 const { syncDatabase } = require('./src/models');
@@ -25,7 +28,6 @@ const PORT = process.env.PORT || 3000;
 
 // Trust proxy for correct IP detection
 app.set('trust proxy', true);
-
 
 app.use(expressLayouts);
 app.set("layout", false);
@@ -46,7 +48,7 @@ app.set('views', path.join(__dirname, 'views'));
 
 // Security Middleware
 app.use(helmet({
-    contentSecurityPolicy: false, // Geliştirme için kapalı
+    contentSecurityPolicy: false,
     crossOriginEmbedderPolicy: false
 }));
 
@@ -60,26 +62,29 @@ app.use(cors({
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-// Static Files
-app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+// Static Files - pkg uyumlu
+const publicPath = isPackaged
+    ? path.join(path.dirname(process.execPath), 'public')
+    : path.join(__dirname, 'public');
+
+app.use(express.static(publicPath));
+app.use('/uploads', express.static(path.join(publicPath, 'uploads')));
 
 // Session Configuration
 app.use(session({
     secret: process.env.SESSION_SECRET || 'mobilya-secret-key-2024',
-    resave: false,  // ✅ false kalabilir
-    saveUninitialized: false,  // ✅ false kalabilir
-    name: 'mobilya.sid',  // ✅ Özel isim verin
+    resave: false,
+    saveUninitialized: false,
+    name: 'mobilya.sid',
     cookie: {
-        secure: false,  // HTTPS kullanıyorsanız true yapın
+        secure: false,
         httpOnly: true,
-        maxAge: 24 * 60 * 60 * 1000,  // 24 saat
+        maxAge: 24 * 60 * 60 * 1000,
         sameSite: 'lax',
         path: '/'
     },
-    rolling: true  // ✅ Her istekte cookie'yi yenile
+    rolling: true
 }));
-
 
 // Logging
 if (process.env.NODE_ENV === 'development') {
@@ -88,10 +93,9 @@ if (process.env.NODE_ENV === 'development') {
     app.use(morgan('combined'));
 }
 
-// Global Middleware - Locals for views
+// Global Middleware
 app.use(async (req, res, next) => {
     try {
-        // Settings'leri view'lerde kullanabilmek için
         const { Settings } = require('./src/models');
 
         res.locals.siteName = await Settings.getSetting('site_name', 'Mobilya Dünyası');
@@ -105,7 +109,9 @@ app.use(async (req, res, next) => {
         next();
     }
 });
+
 app.use(maintenanceMode);
+
 // Routes
 app.use('/', indexRoutes);
 app.use('/products', productRoutes);
@@ -140,27 +146,22 @@ app.use((err, req, res, next) => {
 // Start Server Function
 const startServer = async () => {
     try {
-        // Tabloları senkronize et
         await syncDatabase();
-
-        // Default settings'leri oluştur
         await createDefaultSettings();
 
-        // Server'ı başlat
         app.listen(PORT, () => {
-            console.log(`🚀 Server running on port ${PORT}`);
-            console.log(`📱 Environment: ${process.env.NODE_ENV || 'development'}`);
-            console.log(`🌐 URL: http://localhost:${PORT}`);
-            console.log(`⚙️  Admin: http://localhost:${PORT}/admin`);
+            console.log(`Server running on port ${PORT}`);
+            console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+            console.log(`URL: http://localhost:${PORT}`);
+            console.log(`Admin: http://localhost:${PORT}/admin`);
         });
 
     } catch (error) {
-        console.error('❌ Server start failed:', error);
+        console.error('Server start failed:', error);
         process.exit(1);
     }
 };
 
-// Default Settings Creator
 // Default Settings Creator
 const createDefaultSettings = async () => {
     try {
@@ -184,13 +185,11 @@ const createDefaultSettings = async () => {
             }
         ];
 
-        // ✅ Sadece eksik olanları ekle
         for (const setting of defaultSettings) {
             const exists = await Settings.findOne({
                 where: { key: setting.key }
             });
 
-            // Eğer ayar yoksa ekle
             if (!exists) {
                 await Settings.create({
                     key: setting.key,
@@ -199,25 +198,25 @@ const createDefaultSettings = async () => {
                     description: setting.description,
                     visible: true
                 });
-                console.log(`✅ Created default setting: ${setting.key}`);
+                console.log(`Created default setting: ${setting.key}`);
             }
         }
 
-        console.log('✅ Default settings checked');
+        console.log('Default settings checked');
 
     } catch (error) {
-        console.error('❌ Default settings creation failed:', error);
+        console.error('Default settings creation failed:', error);
     }
 };
 
 // Graceful shutdown
 process.on('SIGTERM', () => {
-    console.log('👋 SIGTERM received, shutting down gracefully');
+    console.log('SIGTERM received, shutting down gracefully');
     process.exit(0);
 });
 
 process.on('SIGINT', () => {
-    console.log('👋 SIGINT received, shutting down gracefully');
+    console.log('SIGINT received, shutting down gracefully');
     process.exit(0);
 });
 

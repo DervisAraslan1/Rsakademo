@@ -1,17 +1,26 @@
 // src/controllers/adminController.js
 const { Product, Category, Slider, Settings, Logs, User } = require('../models');
 const { Op } = require('sequelize');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const adminController = {
     // Login sayfası
-    loginPage: (req, res) => {
+    loginPage: async (req, res) => {
         if (req.session.admin) {
             return res.redirect('/admin/dashboard');
         }
+
+        // Settings'i al
+        const settingsArray = await Settings.findAll();
+        const settings = {};
+        settingsArray.forEach(setting => {
+            settings[setting.key] = setting.value;
+        });
+
         res.render('admin/login', {
             title: 'Admin Giriş',
             layout: false,
+            settings,
             error: req.query.error
         });
     },
@@ -31,11 +40,13 @@ const adminController = {
             });
 
             if (!user) {
+                console.log('❌ Kullanıcı bulunamadı:', username);
                 return res.redirect('/admin/login?error=invalid');
             }
 
             const isValidPassword = await bcrypt.compare(password, user.password);
             if (!isValidPassword) {
+                console.log('❌ Yanlış şifre:', username);
                 return res.redirect('/admin/login?error=invalid');
             }
 
@@ -51,6 +62,7 @@ const adminController = {
 
             req.session.save(async (err) => {
                 if (err) {
+                    console.error('❌ Session kaydetme hatası:', err);
                     return res.redirect('/admin/login?error=session');
                 }
 
@@ -66,9 +78,10 @@ const adminController = {
                         req
                     );
 
+                    console.log('✅ Başarılı giriş:', user.username);
                     return res.redirect('/admin/dashboard');
-                } catch {
-                    // Log hatası olsa bile dashboard'a yönlendir
+                } catch (logError) {
+                    console.error('⚠️ Log kaydetme hatası:', logError);
                     return res.redirect('/admin/dashboard');
                 }
             });

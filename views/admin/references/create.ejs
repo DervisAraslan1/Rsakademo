@@ -1,36 +1,109 @@
 <div class="content-header">
   <h2 class="content-title">
-    <i class="fas fa-plus-circle"></i>
+    <i class="fas fa-plus"></i>
     Yeni Referans Ekle
   </h2>
-  <a href="/admin/references" class="btn-furniture btn-outline-furniture">
-    <i class="fas fa-arrow-left"></i> Geri Dön
+  <a href="/admin/references" class="btn-furniture" style="background: #6c757d; color: white;">
+    <i class="fas fa-arrow-left"></i>
+    Geri Dön
   </a>
 </div>
 
-<form action="/admin/references/store" method="POST" enctype="multipart/form-data" class="furniture-form">
-  <div class="form-group">
-    <label for="name">Referans Adı</label>
-    <input type="text" name="name" id="name" class="form-control" placeholder="Referans adı giriniz" required>
-  </div>
+<form action="/admin/references" method="POST" enctype="multipart/form-data">
+  <div class="row">
+    <div class="col-lg-8">
+      <!-- Referans Bilgileri -->
+      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-info-circle"></i> Referans Bilgileri
+          </h5>
 
-  <div class="form-group">
-    <label for="order">Sıra</label>
-    <input type="number" name="order" id="order" class="form-control" value="0">
-  </div>
+          <div class="mb-3">
+            <label for="name" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Referans Adı <span style="color: red;">*</span>
+            </label>
+            <input type="text" class="form-control" id="name" name="name" required placeholder="Örn: ABC Mobilya" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+          </div>
 
-  <div class="form-group">
-    <label for="image">Görsel</label>
-    <input type="file" name="image" id="image" class="form-control" accept="image/*">
-    <small class="text-muted">Desteklenen formatlar: JPG, PNG, WEBP</small>
-  </div>
+          <div class="mb-3">
+            <label for="order" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Sıra Numarası
+            </label>
+            <input type="number" class="form-control" id="order" name="order" value="0" placeholder="Örn: 1" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <small class="text-muted">Küçük numara önce gösterilir</small>
+          </div>
+        </div>
+      </div>
 
-  <div class="form-group form-check">
-    <input type="checkbox" name="is_active" id="is_active" class="form-check-input" checked>
-    <label for="is_active" class="form-check-label">Aktif Olarak Ekle</label>
-  </div>
+      <!-- Referans Görseli -->
+      <div class="card" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-image"></i> Referans Görseli
+          </h5>
 
-  <button type="submit" class="btn-furniture btn-primary-furniture mt-3">
-    <i class="fas fa-save"></i> Kaydet
-  </button>
+          <div class="mb-3">
+            <label for="image" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Görsel
+            </label>
+            <input type="file" class="form-control" id="image" name="image" accept="image/*" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <small class="text-muted">JPG, PNG veya WebP formatında yükleyebilirsiniz.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <!-- Referans Durumu -->
+      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-toggle-on"></i> Referans Durumu
+          </h5>
+
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" style="width: 3em; height: 1.5em; cursor: pointer;" checked>
+            <label class="form-check-label" for="is_active" style="font-weight: 500; margin-left: 10px;">
+              <span id="active-label" style="color: #28a745;">Aktif</span>
+            </label>
+          </div>
+          <small class="text-muted d-block mt-2">
+            <i class="fas fa-info-circle"></i>
+            Pasif referanslar sitede görünmez
+          </small>
+        </div>
+      </div>
+
+      <!-- Butonlar -->
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn-furniture btn-primary-furniture" style="width: 100%; justify-content: center;">
+          <i class="fas fa-save"></i>
+          Referansı Kaydet
+        </button>
+        <a href="/admin/references" class="btn-furniture" style="background: #6c757d; color: white; justify-content: center;">
+          <i class="fas fa-times"></i>
+          İptal
+        </a>
+      </div>
+    </div>
+  </div>
 </form>
+
+<script>
+  // Aktif/Pasif toggle label değiştirme
+  document.addEventListener('DOMContentLoaded', function() {
+    const activeCheckbox = document.getElementById('is_active');
+    const activeLabel = document.getElementById('active-label');
+
+    activeCheckbox.addEventListener('change', function() {
+      if (this.checked) {
+        activeLabel.textContent = 'Aktif';
+        activeLabel.style.color = '#28a745';
+      } else {
+        activeLabel.textContent = 'Pasif';
+        activeLabel.style.color = '#dc3545';
+      }
+    });
+  });
+</script>
