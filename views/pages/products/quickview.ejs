@@ -36,6 +36,7 @@
 
           <div class="product-specs" id="modalSpecs"></div>
 
+          <!-- ✅ Güncellenmiş Butonlar -->
           <div class="modal-actions">
             <button class="btn-primary btn-large" id="modalViewDetails">
               Detaylı İncele
@@ -44,12 +45,22 @@
                 <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </button>
-            <button class="btn-favorite-modal" id="modalFavoriteBtn">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-              </svg>
-              <span>Favorilere Ekle</span>
-            </button>
+
+            <div class="action-buttons-group">
+              <button class="btn-favorite-modal" id="modalFavoriteBtn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span>Favorilere Ekle</span>
+              </button>
+
+              <a href="/contact" class="btn-contact-modal">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>İletişim</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -57,6 +68,7 @@
   </div>
 </div>
 
+<!-- Lightbox aynı kalıyor -->
 <div class="lightbox" id="imageLightbox" onclick="closeLightbox()">
   <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
   <button class="lightbox-nav prev" onclick="event.stopPropagation(); navigateLightbox(-1)">
@@ -204,6 +216,7 @@
     margin-bottom: 20px;
     border: 1px solid var(--border-color);
     position: relative;
+    cursor: zoom-in;
   }
 
   .main-image img {
@@ -266,19 +279,15 @@
     overflow-y: hidden;
     scroll-behavior: smooth;
     scrollbar-width: none;
-    /* Firefox */
     -ms-overflow-style: none;
-    /* IE/Edge */
   }
 
   .thumbnail-images::-webkit-scrollbar {
     display: none;
-    /* Chrome/Safari */
   }
 
   .thumbnail {
     flex: 0 0 calc(25% - 9px);
-    /* 4'lü grid için */
     aspect-ratio: 1;
     border-radius: var(--radius-sm);
     overflow: hidden;
@@ -428,12 +437,19 @@
     font-size: 14px;
   }
 
+  /* ✅ Güncellenmiş Buton Stilleri */
   .modal-actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-direction: column;
     gap: 16px;
     padding-top: 24px;
     border-top: 1px solid var(--border-color);
+  }
+
+  .action-buttons-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
 
   .btn-primary {
@@ -458,20 +474,23 @@
     box-shadow: 0 6px 24px rgba(200, 183, 156, 0.4);
   }
 
-  .btn-favorite-modal {
+  .btn-favorite-modal,
+  .btn-contact-modal {
     background: white;
     color: var(--primary-color);
     border: 2px solid var(--border-color);
-    padding: 16px 24px;
+    padding: 14px 20px;
     border-radius: 50px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     white-space: nowrap;
+    text-decoration: none;
   }
 
   .btn-favorite-modal:hover {
@@ -495,6 +514,18 @@
     fill: currentColor;
   }
 
+  /* ✅ İletişim Butonu */
+  .btn-contact-modal:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: rgba(200, 183, 156, 0.05);
+  }
+
+  .btn-contact-modal svg {
+    flex-shrink: 0;
+  }
+
+  /* ✅ Responsive */
   @media (max-width: 968px) {
     .quick-view-overlay {
       padding: 0;
@@ -580,22 +611,31 @@
       font-size: 13px;
     }
 
+    /* ✅ Mobilde tüm butonlar alt alta */
     .modal-actions {
+      gap: 12px;
+    }
+
+    .action-buttons-group {
       grid-template-columns: 1fr;
       gap: 12px;
     }
 
-    .btn-primary,
-    .btn-favorite-modal {
+    .btn-primary {
       padding: 14px 24px;
       font-size: 14px;
+    }
+
+    .btn-favorite-modal,
+    .btn-contact-modal {
+      padding: 12px 20px;
+      font-size: 13px;
     }
   }
 
   @media (max-width: 640px) {
     .thumbnail {
       flex: 0 0 calc(33.333% - 8px);
-      /* 3'lü grid için */
     }
 
     .modal-content {
@@ -624,8 +664,15 @@
       font-size: 24px;
     }
 
-    .btn-favorite-modal span {
+    /* ✅ Çok küçük ekranlarda sadece icon */
+    .btn-favorite-modal span,
+    .btn-contact-modal span {
       display: none;
+    }
+
+    .btn-favorite-modal,
+    .btn-contact-modal {
+      padding: 12px 16px;
     }
 
     .btn-primary {
@@ -639,7 +686,7 @@
     }
   }
 
-  /* Lightbox Styles */
+  /* Lightbox Styles - Aynı kalıyor */
   .lightbox {
     position: fixed;
     top: 0;
@@ -743,10 +790,6 @@
     font-weight: 500;
   }
 
-  .main-image {
-    cursor: zoom-in;
-  }
-
   @media (max-width: 640px) {
     .lightbox img {
       max-width: 95%;
@@ -780,6 +823,7 @@
     }
   }
 </style>
+
 
 <script>
   let currentImageIndex = 0;

@@ -4,80 +4,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>İletişim - <%= settings?.site_name || 'RSAKA' %></title>
-  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <title><%= title %></title>
+  <link rel="icon" href="<%= settings?.site_favicon || '/favicon.ico' %>">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'tr',
+        includedLanguages: 'en,tr',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --primary-color: #2c2c2c;
-      --accent-color: #c8b79c;
-      --accent-hover: #b9a589;
-      --text-muted: #6b7280;
-      --border-color: #e5e7eb;
-      --bg-color: #fafafa;
-      --card-bg: #ffffff;
-      --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.05);
-      --radius-sm: 8px;
-      --radius-lg: 16px;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      color: var(--primary-color);
-      background: var(--bg-color);
-      line-height: 1.6;
-    }
-
-    .container {
+    <%- include('partials/common-styles') %>.simple-container {
       max-width: 1400px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 32px 0;
-      margin-bottom: 48px;
-      border-bottom: 1px solid var(--border-color);
-      backdrop-filter: blur(10px);
-      background: rgba(250, 250, 250, 0.8);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .logo {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--primary-color);
-    }
-
-    .logo img {
-      max-height: 48px;
-      width: auto;
-    }
-
-    .logo a {
-      text-decoration: none;
-      color: inherit;
-      transition: all 0.3s ease;
-    }
-
-    .logo a:hover {
-      color: var(--accent-color);
-    }
-
     .page-header {
       text-align: center;
       margin-bottom: 60px;
+      padding-top: 40px;
     }
 
     .page-header h1 {
@@ -100,7 +53,8 @@
       margin-bottom: 80px;
     }
 
-    .contact-info {
+    .contact-info,
+    .contact-form {
       background: var(--card-bg);
       padding: 48px;
       border-radius: var(--radius-lg);
@@ -108,7 +62,8 @@
       border: 1px solid var(--border-color);
     }
 
-    .info-title {
+    .info-title,
+    .form-title {
       font-size: 24px;
       font-weight: 700;
       color: var(--primary-color);
@@ -153,21 +108,6 @@
     .info-content p {
       color: var(--text-muted);
       line-height: 1.8;
-    }
-
-    .contact-form {
-      background: var(--card-bg);
-      padding: 48px;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-light);
-      border: 1px solid var(--border-color);
-    }
-
-    .form-title {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--primary-color);
-      margin-bottom: 32px;
     }
 
     .form-group {
@@ -294,19 +234,11 @@
 </head>
 
 <body>
-  <div class="container">
-    <header class="header">
-      <div class="logo">
-        <a href="/">
-          <% if (settings?.site_logo) { %>
-          <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'RSAKA' %>">
-          <% } else { %>
-          <%= settings?.site_name || 'RSAKA' %>
-          <% } %>
-        </a>
-      </div>
-    </header>
+  <div class="simple-container">
+    <!-- Header Include -->
+    <%- include('partials/header') %>
 
+    <!-- Sayfa İçeriği -->
     <div class="page-header">
       <h1>İletişim</h1>
       <p>Size nasıl yardımcı olabiliriz?</p>
@@ -426,15 +358,21 @@
     <% } %>
   </div>
 
+  <!-- Footer Include -->
+  <%- include('partials/footer') %>
+
+  <!-- Language Switcher Include -->
+  <%- include('partials/language-switcher') %>
+
   <script>
-    // Form submit öncesi - contact.ejs script kısmına ekle
+    <%- include('partials/common-scripts') %>
+
+    // Form submit
     document.getElementById('contactForm').addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
-
-      console.log('📤 Gönderilen veri:', data); // ✅ Bu satırı ekle
 
       const submitBtn = document.getElementById('submitBtn');
       const alertContainer = document.getElementById('alertContainer');
@@ -453,8 +391,6 @@
 
         const result = await response.json();
 
-        console.log('📥 Dönen yanıt:', result); // ✅ Bu satırı ekle
-
         if (result.success) {
           alertContainer.innerHTML = `<div class="alert alert-success">${result.message}</div>`;
           e.target.reset();
@@ -462,7 +398,7 @@
           alertContainer.innerHTML = `<div class="alert alert-error">${result.message}</div>`;
         }
       } catch (error) {
-        console.error('❌ Hata:', error); // ✅ Bu satırı ekle
+        console.error('❌ Hata:', error);
         alertContainer.innerHTML = `<div class="alert alert-error">Bir hata oluştu. Lütfen tekrar deneyin.</div>`;
       } finally {
         submitBtn.disabled = false;

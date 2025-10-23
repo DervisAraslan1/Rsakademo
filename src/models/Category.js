@@ -1,4 +1,3 @@
-// src/models/Category.js
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/database');
 
@@ -24,7 +23,7 @@ const Category = sequelize.define('Category', {
         type: DataTypes.STRING(255),
         allowNull: true
     },
-    parent_id: {  // ✅ YENİ
+    parent_id: {
         type: DataTypes.INTEGER,
         allowNull: true,
         defaultValue: null,
@@ -32,6 +31,11 @@ const Category = sequelize.define('Category', {
             model: 'categories',
             key: 'id'
         }
+    },
+    order: {  // ✅ YENİ
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0
     },
     visible: {
         type: DataTypes.TINYINT,
@@ -42,7 +46,7 @@ const Category = sequelize.define('Category', {
     timestamps: true
 });
 
-// ✅ Self-referencing ilişki
+// Self-referencing ilişki
 Category.belongsTo(Category, { as: 'parent', foreignKey: 'parent_id' });
 Category.hasMany(Category, { as: 'children', foreignKey: 'parent_id' });
 

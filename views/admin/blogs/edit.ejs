@@ -1,0 +1,170 @@
+<div class="content-header">
+  <h2 class="content-title">
+    <i class="fas fa-edit"></i>
+    Blog Düzenle
+  </h2>
+  <a href="/admin/blogs" class="btn-furniture" style="background: #6c757d; color: white;">
+    <i class="fas fa-arrow-left"></i>
+    Geri Dön
+  </a>
+</div>
+
+<form action="/admin/blogs/<%= blog.id %>/update" method="POST" enctype="multipart/form-data">
+  <div class="row">
+    <div class="col-lg-8">
+      <!-- Blog Bilgileri -->
+      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-info-circle"></i> Blog Bilgileri
+          </h5>
+
+          <div class="mb-3">
+            <label for="title" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Başlık <span style="color: red;">*</span>
+            </label>
+            <input type="text" class="form-control" id="title" name="title" required value="<%= blog.title %>" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+          </div>
+
+          <div class="mb-3">
+            <label for="short_description" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Kısa Açıklama
+            </label>
+            <textarea class="form-control" id="short_description" name="short_description" rows="3" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;" placeholder="Blog listesinde gösterilecek kısa açıklama..."><%= blog.short_description || '' %></textarea>
+            <small class="text-muted">Maksimum 200 karakter önerilir</small>
+          </div>
+
+          <div class="mb-3">
+            <label for="content" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              İçerik <span style="color: red;">*</span>
+            </label>
+            <textarea class="form-control" id="content" name="content" rows="15" required style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;" placeholder="Blog içeriğini buraya yazın..."><%= blog.content || '' %></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blog Görseli -->
+      <div class="card" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-image"></i> Blog Görseli
+          </h5>
+
+          <!-- Mevcut Görsel -->
+          <% if (blog.image) { %>
+          <div class="mb-3">
+            <label class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Mevcut Görsel
+            </label>
+            <div style="position: relative; display: inline-block;">
+              <img src="<%= blog.image %>" alt="<%= blog.title %>" class="img-fluid" style="max-width: 100%; max-height: 300px; border-radius: 8px; border: 2px solid rgba(139, 69, 19, 0.2);">
+            </div>
+          </div>
+          <% } %>
+
+          <!-- Yeni Görsel Yükle -->
+          <div class="mb-3">
+            <label for="image" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              <%= blog.image ? 'Görseli Değiştir' : 'Görsel Ekle' %>
+            </label>
+            <input type="file" class="form-control" id="image" name="image" accept="image/*" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <small class="text-muted">
+              JPG, PNG veya WebP formatında yükleyebilirsiniz. Önerilen boyut: 1200x630px
+              <% if (blog.image) { %>
+              <br>Yeni görsel seçilirse mevcut görsel değiştirilecektir.
+              <% } %>
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <!-- Yayın Bilgileri -->
+      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-calendar"></i> Yayın Bilgileri
+          </h5>
+
+          <div class="mb-3">
+            <label for="author" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Yazar
+            </label>
+            <input type="text" class="form-control" id="author" name="author" value="<%= blog.author || '' %>" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+          </div>
+
+          <div class="mb-3">
+            <label for="published_at" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Yayın Tarihi
+            </label>
+            <input type="datetime-local" class="form-control" id="published_at" name="published_at" value="<%= blog.published_at ? new Date(blog.published_at).toISOString().slice(0, 16) : '' %>" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <small class="text-muted">Blog'un yayınlandığı tarih</small>
+          </div>
+
+          <!-- İstatistikler -->
+          <div class="alert alert-info" style="background: rgba(139, 69, 19, 0.1); border: 1px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <h6 style="color: var(--oak-brown); margin-bottom: 10px;">
+              <i class="fas fa-chart-line"></i> İstatistikler
+            </h6>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+              <span style="color: var(--walnut);">Görüntülenme:</span>
+              <strong style="color: var(--oak-brown);"><%= blog.views %></strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: var(--walnut);">Oluşturulma:</span>
+              <strong style="color: var(--oak-brown);"><%= new Date(blog.createdAt).toLocaleDateString('tr-TR') %></strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blog Durumu -->
+      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+        <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
+          <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
+            <i class="fas fa-toggle-on"></i> Blog Durumu
+          </h5>
+
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="active" name="active" style="width: 3em; height: 1.5em; cursor: pointer;" <%= (blog.active == 1 || blog.active === true) ? 'checked' : '' %>>
+            <label class="form-check-label" for="active" style="font-weight: 500; margin-left: 10px;">
+              <span id="active-label" style="color: <%= (blog.active == 1 || blog.active === true) ? '#28a745' : '#6c757d' %>;">
+                <%= (blog.active == 1 || blog.active === true) ? 'Aktif' : 'Pasif' %>
+              </span>
+            </label>
+          </div>
+          <small class="text-muted d-block mt-2">
+            <i class="fas fa-info-circle"></i>
+            Pasif bloglar sitede görünmez
+          </small>
+        </div>
+      </div>
+
+      <!-- Butonlar -->
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn-furniture btn-primary-furniture" style="width: 100%; justify-content: center;">
+          <i class="fas fa-save"></i>
+          Değişiklikleri Kaydet
+        </button>
+        <a href="/admin/blogs" class="btn-furniture" style="background: #6c757d; color: white; justify-content: center;">
+          <i class="fas fa-times"></i>
+          İptal
+        </a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+  // Aktif/Pasif toggle
+  const activeSwitch = document.getElementById('active');
+  const activeLabel = document.getElementById('active-label');
+
+  if (activeSwitch) {
+    activeSwitch.addEventListener('change', function() {
+      activeLabel.textContent = this.checked ? 'Aktif' : 'Pasif';
+      activeLabel.style.color = this.checked ? '#28a745' : '#6c757d';
+    });
+  }
+</script>

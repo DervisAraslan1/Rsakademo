@@ -1,5 +1,5 @@
 // src/controllers/indexController.js - Ana sayfa controller
-const { Product, Category, Settings } = require('../models');
+const { Product, Category, Settings, sequelize } = require('../models');
 const { Op } = require('sequelize');
 
 const indexController = {
@@ -21,7 +21,7 @@ const indexController = {
                 await Settings.setSetting('last_visit_reset', now.toISOString(), 'text', 'Son reset tarihi');
             }
 
-            // Ana kategoriler ve alt kategorileri getir
+            // ✅ FIX: Ana kategoriler ve alt kategorileri sıralı getir
             const categories = await Category.findAll({
                 where: {
                     visible: 1,
@@ -31,9 +31,13 @@ const indexController = {
                     model: Category,
                     as: 'children',
                     where: { visible: 1 },
-                    required: false
+                    required: false,
+                    order: [['order', 'ASC'], ['name', 'ASC']]
                 }],
-                order: [['name', 'ASC']]
+                order: [
+                    ['order', 'ASC'],
+                    ['name', 'ASC']
+                ]
             });
 
             // Settings
@@ -57,20 +61,47 @@ const indexController = {
 
     about: async (req, res) => {
         try {
-            const settingsArray = await Settings.findAll();
+            // Kategorileri sıralı çek (sidebar için)
+            const categories = await Category.findAll({
+                where: {
+                    visible: 1,
+                    parent_id: null
+                },
+                include: [{
+                    model: Category,
+                    as: 'children',
+                    where: { visible: 1 },
+                    required: false,
+                    order: [['order', 'ASC'], ['name', 'ASC']]
+                }],
+                order: [
+                    ['order', 'ASC'],
+                    ['name', 'ASC']
+                ]
+            });
+
+            // Settings
+            const settingsData = await Settings.findAll();
             const settings = {};
-            settingsArray.forEach(setting => {
+            settingsData.forEach(setting => {
                 settings[setting.key] = setting.value;
             });
 
             res.render('pages/about', {
-                title: settings.site_name || 'RSAKA',
+                layout: false,
+                pageTitle: 'Hakkımızda',
+                title: `Hakkımızda - ${settings.site_name || 'RSAKA'}`,
                 content: settings.about_us || 'Hakkımızda içeriği henüz eklenmemiş.',
-                settings: settings
+                categories,
+                settings,
+                currentCategory: null
             });
         } catch (error) {
             console.error('About page error:', error);
-            res.status(500).send('Sayfa yüklenirken hata oluştu');
+            res.status(500).render('pages/error', {
+                title: 'Hata',
+                message: 'Sayfa yüklenirken hata oluştu'
+            });
         }
     },
 
@@ -149,9 +180,7 @@ Sitemap: ${process.env.APP_URL}/sitemap.xml`);
 
     favorites: async (req, res) => {
         try {
-            const { Category, Settings } = require('../models');
-
-            // Kategorileri çek
+            // ✅ FIX: Kategorileri sıralı çek
             const categories = await Category.findAll({
                 where: {
                     visible: 1,
@@ -161,11 +190,12 @@ Sitemap: ${process.env.APP_URL}/sitemap.xml`);
                     model: Category,
                     as: 'children',
                     where: { visible: 1 },
-                    required: false
+                    required: false,
+                    order: [['order', 'ASC'], ['name', 'ASC']]
                 }],
                 order: [
-                    ['name', 'ASC'],
-                    [{ model: Category, as: 'children' }, 'name', 'ASC']
+                    ['order', 'ASC'],
+                    ['name', 'ASC']
                 ]
             });
 

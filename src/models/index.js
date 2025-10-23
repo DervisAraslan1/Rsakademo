@@ -7,6 +7,7 @@ const Logs = require('./Logs');
 const User = require('./User');
 const Contact = require('./Contact');
 const Reference = require('./Reference');
+const Blog = require('./Blog');
 
 // Many-to-Many: Product <-> Category
 Product.belongsToMany(Category, {
@@ -69,5 +70,6 @@ module.exports = {
     User,
     Contact,
     Reference,
+    Blog,
     syncDatabase
 };

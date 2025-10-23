@@ -4,10 +4,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hakkımızda - <%= title %></title>
-  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <title><%= (typeof pageTitle !== 'undefined' && pageTitle ? pageTitle + ' - ' : '') + (typeof settings !== 'undefined' && settings?.site_name ? settings.site_name : (typeof siteName !== 'undefined' ? siteName : 'RSAKA')) %></title>
+  <link rel="icon" href="<%= settings?.site_favicon || '/favicon.ico' %>">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'tr',
+        includedLanguages: 'en,tr',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
   <style>
+    /* Reset */
     * {
       margin: 0;
       padding: 0;
@@ -20,44 +36,66 @@
       --accent-hover: #b9a589;
       --text-muted: #6b7280;
       --border-color: #e5e7eb;
-      --bg-color: #fafafa;
+      --bg-color: #ffffff;
       --card-bg: #ffffff;
       --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.07);
+      --shadow-heavy: 0 10px 25px rgba(0, 0, 0, 0.1);
       --radius-sm: 8px;
+      --radius-md: 12px;
       --radius-lg: 16px;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'DM Sans', sans-serif;
       color: var(--primary-color);
       background: var(--bg-color);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-smooth: always;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
 
+    /* Başlık Fontları */
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+    }
+
+    /* Container */
     .container {
       max-width: 1600px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    .header {
+    /* Header */
+    .about-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 32px 0;
-      margin-bottom: 48px;
       border-bottom: 1px solid var(--border-color);
-      backdrop-filter: blur(10px);
-      background: rgba(250, 250, 250, 0.8);
+      background: rgba(255, 255, 255, 0.95);
       position: sticky;
       top: 0;
       z-index: 100;
+      backdrop-filter: blur(10px);
     }
 
     .logo {
       font-size: 28px;
       font-weight: 700;
       color: var(--primary-color);
+      letter-spacing: -0.5px;
     }
 
     .logo img {
@@ -76,7 +114,7 @@
       color: var(--accent-color);
     }
 
-    /* ✅ Hamburger Menu */
+    /* Hamburger Menu */
     .menu-toggle {
       display: none;
       width: 44px;
@@ -123,7 +161,7 @@
       transform: rotate(-45deg) translate(6px, -6px);
     }
 
-    /* ✅ Sidebar Overlay */
+    /* Sidebar Overlay */
     .sidebar-overlay {
       display: none;
       position: fixed;
@@ -138,19 +176,59 @@
     }
 
     .sidebar-overlay.active {
+      display: block;
       opacity: 1;
     }
 
-    .main-content {
+    /* Banner - Tam genişlik */
+    .about-banner {
+      width: 100%;
+      height: 500px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 0;
+    }
+
+    .about-banner-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to bottom, rgba(44, 44, 44, 0.4), rgba(44, 44, 44, 0.75));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .about-banner-overlay h1 {
+      font-size: 72px;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    /* İçerik Bölümü */
+    .about-content-section {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    .about-main-content {
       display: grid;
       grid-template-columns: 300px 1fr;
       gap: 60px;
-      margin-bottom: 80px;
     }
 
+    /* Sidebar Stilleri */
     .sidebar {
       position: sticky;
-      top: 120px;
+      top: 140px;
       height: fit-content;
     }
 
@@ -182,93 +260,287 @@
       width: 32px;
       height: 2px;
       background: var(--accent-color);
+      border-radius: 1px;
     }
 
-    .category-main {
+    /* Categories */
+    .category-group {
+      margin-bottom: 4px;
+      position: relative;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .category-toggle {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-muted);
+      font-size: 12px;
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background: transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .category-toggle::before {
+      content: '▼';
+      transition: transform 0.3s ease;
+    }
+
+    .category-toggle.expanded::before {
+      transform: rotate(180deg);
+    }
+
+    .category-group.has-children .category-main {
+      padding-right: 35px;
+    }
+
+    .category-group.has-children .category-toggle {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .category-children {
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-left: 0;
+      padding-left: 20px;
+      border-left: 2px solid var(--border-color);
+      margin-top: 0;
+      opacity: 0;
+    }
+
+    .category-children.expanded {
+      max-height: 500px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      opacity: 1;
+    }
+
+    .category-main,
+    .category-child {
       color: var(--text-muted);
       text-decoration: none;
       font-size: 15px;
       font-weight: 500;
+      line-height: 1.6;
       display: block;
       padding: 12px 16px;
       border-radius: var(--radius-sm);
-      transition: all 0.3s ease;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
       cursor: pointer;
-      -webkit-tap-highlight-color: rgba(200, 183, 156, 0.2);
-      touch-action: manipulation;
     }
 
-    .category-main:hover {
+    .category-child {
+      font-size: 14px;
+      padding: 8px 12px;
+      margin-bottom: 2px;
+      font-weight: 400;
+    }
+
+    .category-main:hover,
+    .category-child:hover {
       color: var(--accent-color);
       background: rgba(200, 183, 156, 0.08);
       transform: translateX(4px);
     }
 
-    .category-main.active {
+    .category-main.active,
+    .category-child.active {
       color: var(--accent-color);
       background: rgba(200, 183, 156, 0.15);
       font-weight: 600;
+      transform: translateX(4px);
     }
 
-    .about-section {
+    /* İçerik Wrapper */
+    .about-content-wrapper {
       background: var(--card-bg);
-      padding: 48px;
+      padding: 64px;
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-light);
       border: 1px solid var(--border-color);
     }
 
-    .about-header {
-      margin-bottom: 40px;
-      padding-bottom: 24px;
-      border-bottom: 2px solid var(--border-color);
-    }
-
-    .about-header h1 {
-      font-size: 36px;
-      font-weight: 700;
-      color: var(--primary-color);
-      letter-spacing: -1px;
-      margin-bottom: 8px;
-    }
-
     .about-content {
-      font-size: 16px;
-      line-height: 1.8;
-      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1.9;
+      color: var(--primary-color);
       white-space: pre-wrap;
+      max-width: 900px;
     }
 
     .about-content p {
-      margin-bottom: 20px;
+      margin-bottom: 28px;
+      color: var(--text-muted);
     }
 
-    /* ✅ Mobil Responsive */
+    .about-content p:first-child {
+      font-size: 19px;
+      line-height: 1.8;
+      color: var(--primary-color);
+    }
+
+    .about-content h2 {
+      color: var(--primary-color);
+      margin-top: 48px;
+      margin-bottom: 24px;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .about-content h2:first-child {
+      margin-top: 0;
+    }
+
+    .about-content h3 {
+      color: var(--primary-color);
+      margin-top: 36px;
+      margin-bottom: 20px;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .about-content ul,
+    .about-content ol {
+      margin-bottom: 28px;
+      padding-left: 32px;
+      color: var(--text-muted);
+    }
+
+    .about-content li {
+      margin-bottom: 14px;
+      line-height: 1.8;
+    }
+
+    .about-content strong {
+      color: var(--accent-color);
+      font-weight: 600;
+    }
+
+    /* Google Translate */
+    #google_translate_element {
+      display: none;
+    }
+
+    .goog-te-banner-frame.skiptranslate {
+      display: none !important;
+    }
+
+    body {
+      top: 0px !important;
+    }
+
+    /* Language Switcher */
+    .language-switcher {
+      position: fixed;
+      top: 50px;
+      right: 35px;
+      z-index: 1000;
+    }
+
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      color: var(--primary-color);
+      padding: 8px 20px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-light);
+    }
+
+    .lang-btn:hover {
+      background: var(--accent-color);
+      color: white;
+      border-color: var(--accent-color);
+    }
+
+    /* Desktop hover effects */
+    @media (min-width: 969px) {
+      .category-group.has-children:hover .category-children {
+        max-height: 500px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        opacity: 1;
+      }
+
+      .category-group.has-children:hover .category-toggle::before {
+        transform: rotate(180deg);
+      }
+
+      .category-toggle {
+        pointer-events: none !important;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .about-main-content {
+        grid-template-columns: 280px 1fr;
+        gap: 40px;
+      }
+
+      .about-content-wrapper {
+        padding: 48px;
+      }
+    }
+
     @media (max-width: 968px) {
       .container {
         padding: 0 16px;
       }
 
-      /* Hamburger menüyü göster */
+      .about-header {
+        padding: 20px 0;
+      }
+
       .menu-toggle {
         display: flex;
       }
 
-      .sidebar-overlay {
-        display: none;
+      .about-banner {
+        height: 400px;
       }
 
-      .sidebar-overlay.active {
-        display: block;
-        opacity: 1;
+      .about-banner-overlay h1 {
+        font-size: 56px;
+        letter-spacing: 3px;
       }
 
-      .main-content {
+      .about-content-section {
+        padding: 40px 16px 60px;
+      }
+
+      .about-main-content {
         grid-template-columns: 1fr;
         gap: 32px;
       }
 
-      /* Sidebar'ı soldan açılır panel yap */
+      /* Mobilde sidebar hamburger menüde */
       .sidebar {
         position: fixed;
         top: 0;
@@ -291,23 +563,42 @@
         padding: 24px;
       }
 
-      .about-section {
-        padding: 24px;
+      .category-toggle {
+        pointer-events: auto !important;
       }
 
-      .about-header h1 {
-        font-size: 24px;
+      .about-content-wrapper {
+        padding: 36px;
       }
 
       .about-content {
-        font-size: 15px;
+        font-size: 16px;
+      }
+
+      .about-content h2 {
+        font-size: 30px;
+        margin-top: 36px;
+      }
+
+      .about-content h3 {
+        font-size: 24px;
+        margin-top: 28px;
+      }
+
+      .language-switcher {
+        top: 30px;
+        right: 70px;
+      }
+
+      .lang-btn {
+        padding: 6px 16px;
+        font-size: 10px;
       }
     }
 
     @media (max-width: 640px) {
-      .header {
-        padding: 20px 0;
-        margin-bottom: 24px;
+      .about-header {
+        padding: 16px 0;
       }
 
       .logo {
@@ -318,63 +609,95 @@
         max-height: 36px;
       }
 
+      .about-banner {
+        height: 320px;
+      }
+
+      .about-banner-overlay h1 {
+        font-size: 40px;
+        letter-spacing: 2px;
+      }
+
+      .about-content-section {
+        padding: 32px 16px 48px;
+      }
+
       .sidebar {
         width: 280px;
         left: -300px;
       }
 
-      .about-section {
-        padding: 20px;
+      .about-content-wrapper {
+        padding: 28px;
       }
 
-      .about-header h1 {
+      .about-content {
+        font-size: 15px;
+      }
+
+      .about-content p:first-child {
+        font-size: 17px;
+      }
+
+      .about-content h2 {
+        font-size: 26px;
+        margin-top: 32px;
+        margin-bottom: 20px;
+      }
+
+      .about-content h3 {
         font-size: 22px;
+        margin-top: 24px;
+        margin-bottom: 16px;
+      }
+
+      .about-content p {
+        margin-bottom: 24px;
       }
     }
   </style>
 </head>
 
 <body>
+  <!-- Header -->
   <div class="container">
-    <header class="header">
+    <header class="about-header">
       <div class="logo">
         <a href="/">
           <% if (settings?.site_logo) { %>
-          <img src="<%= settings.site_logo %>" alt="<%= title %>">
+          <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'Logo' %>">
           <% } else { %>
-          <%= title %>
+          <%= settings?.site_name || 'RSAKA' %>
           <% } %>
         </a>
       </div>
-
-      <!-- ✅ Hamburger Menu Button -->
       <button class="menu-toggle" id="menuToggle">
         <span></span>
         <span></span>
         <span></span>
       </button>
     </header>
+  </div>
 
-    <!-- ✅ Sidebar Overlay -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <div class="main-content">
-      <aside class="sidebar" id="sidebar">
-        <div class="menu-section">
-          <h3 class="menu-section-title">Menü</h3>
-          <nav>
-            <a href="/products" class="category-main">Tüm Ürünler</a>
-            <a href="/about" class="category-main active">Hakkımızda</a>
-            <a href="/favorites" class="category-main">Favoriler</a>
-            <a href="/contact" class="category-main">İletişim</a>
-          </nav>
-        </div>
-      </aside>
+  <!-- Banner - Tam genişlik -->
+  <% if (settings?.about_image) { %>
+  <div class="about-banner" style="background-image: url('<%= settings.about_image %>');">
+    <div class="about-banner-overlay">
+      <h1>Hakkımızda</h1>
+    </div>
+  </div>
+  <% } %>
 
-      <div class="about-section">
-        <div class="about-header">
-          <h1>Hakkımızda</h1>
-        </div>
+  <!-- İçerik Bölümü -->
+  <div class="about-content-section">
+    <div class="about-main-content">
+      <!-- Sidebar -->
+      <%- include('partials/sidebar') %>
+
+      <!-- İçerik -->
+      <div class="about-content-wrapper">
         <div class="about-content">
           <%- content %>
         </div>
@@ -382,35 +705,15 @@
     </div>
   </div>
 
+  <!-- Footer -->
+  <%- include('partials/footer') %>
+
+  <!-- Language Switcher -->
+  <%- include('partials/language-switcher') %>
+
+  <!-- Scripts -->
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const menuToggle = document.getElementById('menuToggle');
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
-
-      menuToggle.addEventListener('click', () => {
-        sidebar.classList.toggle('active');
-        overlay.classList.toggle('active');
-        menuToggle.classList.toggle('active');
-        document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
-      });
-
-      overlay.addEventListener('click', () => {
-        sidebar.classList.remove('active');
-        overlay.classList.remove('active');
-        menuToggle.classList.remove('active');
-        document.body.style.overflow = '';
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          sidebar.classList.remove('active');
-          overlay.classList.remove('active');
-          menuToggle.classList.remove('active');
-          document.body.style.overflow = '';
-        }
-      });
-    });
+    <%- include('partials/common-scripts') %>
   </script>
 </body>
 

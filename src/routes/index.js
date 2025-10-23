@@ -4,6 +4,7 @@ const router = express.Router();
 const indexController = require('../controllers/indexController');
 const contactController = require('../controllers/contactController');
 const referenceController = require('../controllers/referenceController');
+const blogRoutes = require('./blog');
 
 // Ana sayfa
 router.get('/', indexController.home);
@@ -22,5 +23,8 @@ router.post('/contact', contactController.submit);
 // Sitemap ve robots.txt
 router.get('/sitemap.xml', indexController.sitemap);
 router.get('/robots.txt', indexController.robots);
+
+// ✅ Blog routes - use kullan, get değil
+router.use('/blog', blogRoutes);
 
 module.exports = router;

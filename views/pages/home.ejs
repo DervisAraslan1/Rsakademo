@@ -1,474 +1,3 @@
-<!-- <!DOCTYPE html>
-<html lang="tr">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= settings?.site_name || 'RSAKA' %></title>
-  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-      overflow: hidden;
-      height: 100vh;
-    }
-
-    .page-container {
-      display: flex;
-      justify-content: space-between;
-      height: 100vh;
-      position: relative;
-    }
-
-    .main-content {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-    }
-
-    .background-image {
-      width: 100%;
-      height: 100%;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
-
-    .left-sidebar,
-    .right-sidebar {
-      width: 250px;
-      padding: 40px 30px;
-      overflow-y: auto;
-      position: relative;
-      z-index: 10;
-      flex-shrink: 0;
-    }
-
-    .left-sidebar::-webkit-scrollbar,
-    .right-sidebar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .left-sidebar,
-    .right-sidebar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    .right-sidebar {
-      text-align: right;
-    }
-
-    .logo h1 {
-      font-size: 18px;
-      color: #fff;
-      margin-bottom: 15px;
-      letter-spacing: 2.5px;
-      font-weight: 600;
-    }
-
-    .logo img {
-      max-width: 130px;
-      height: auto;
-      margin-bottom: 15px;
-    }
-
-    .categories-nav {
-      margin-bottom: 20px;
-    }
-
-    .category-group {
-      position: relative;
-      margin-bottom: 2px;
-    }
-
-    .category-header {
-      display: block;
-    }
-
-    .category-main {
-      display: block;
-      font-size: 13px;
-      color: #fff;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      line-height: 30px;
-      text-decoration: none;
-      transition: opacity 0.3s;
-    }
-
-    .category-main:hover {
-      opacity: 0.7;
-    }
-
-    .category-toggle {
-      display: none;
-    }
-
-    .category-children {
-      padding-left: 15px;
-      display: none;
-    }
-
-    .category-group:hover .category-children {
-      display: block;
-    }
-
-    .category-child {
-      display: block;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.85);
-      line-height: 30px;
-      text-decoration: none;
-      transition: opacity 0.3s;
-    }
-
-    .category-child:hover {
-      opacity: 0.7;
-    }
-
-    .info-links h3 {
-      font-size: 13px;
-      color: #fff;
-      margin-bottom: 8px;
-      letter-spacing: 1px;
-      font-weight: 400;
-      text-transform: uppercase;
-      line-height: 30px;
-    }
-
-    .info-links ul {
-      list-style: none;
-    }
-
-    .info-links li {
-      line-height: 30px;
-    }
-
-    .info-links a {
-      font-size: 13px;
-      color: #fff;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      text-decoration: none;
-      transition: opacity 0.3s;
-    }
-
-    .info-links a:hover {
-      opacity: 0.7;
-    }
-
-    .favorites-section {
-      margin-top: 93px;
-    }
-
-    .favorites-section h3 {
-      font-size: 13px;
-      color: #fff;
-      margin-bottom: 8px;
-      letter-spacing: 1px;
-      font-weight: 400;
-      text-transform: uppercase;
-      line-height: 30px;
-    }
-
-    .social-links {
-      list-style: none;
-      margin-top: 70px;
-    }
-
-    .social-links li {
-      line-height: 30px;
-    }
-
-    .social-links a {
-      font-size: 13px;
-      color: #fff;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      text-decoration: none;
-      transition: opacity 0.3s;
-    }
-
-    .social-links a:hover {
-      opacity: 0.7;
-    }
-
-    /* MOBİL */
-    @media (max-width: 768px) {
-      body {
-        overflow: auto;
-      }
-
-      .page-container {
-        flex-direction: column;
-        height: auto;
-        min-height: 100vh;
-      }
-
-      .main-content {
-        position: fixed;
-      }
-
-      .left-sidebar,
-      .right-sidebar {
-        width: 100%;
-        padding: 20px;
-        position: relative;
-      }
-
-      .right-sidebar {
-        text-align: left;
-      }
-
-      .logo h1,
-      .logo img {
-        margin-bottom: 30px;
-      }
-
-      .categories-nav {
-        margin-bottom: 30px;
-      }
-
-      .favorites-section {
-        margin-top: 0;
-      }
-
-      .social-links {
-        margin-top: 30px;
-      }
-
-      /* ✅ Desktop hover'ı iptal et */
-      .category-group:hover .category-children {
-        display: block;
-        /* İPTAL - mobilde hoverı kullanmayacağız */
-        max-height: 0;
-        /* Ama yine de kapalı görünsün */
-      }
-
-      .category-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .category-main {
-        flex: 1;
-        line-height: 32px;
-      }
-
-      .category-toggle {
-        display: none;
-        width: 28px;
-        height: 28px;
-        background: rgba(255, 255, 255, 0.15);
-        border-radius: 4px;
-        cursor: pointer;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-        -webkit-tap-highlight-color: rgba(255, 255, 255, 0.2);
-      }
-
-      .category-group.has-children .category-toggle {
-        display: flex;
-      }
-
-      .category-toggle::before {
-        content: '▼';
-        font-size: 10px;
-        color: #fff;
-        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        display: inline-block;
-      }
-
-      .category-toggle.active::before {
-        transform: rotate(180deg);
-      }
-
-      /* ✅ Children başlangıçta görünür ama max-height 0 */
-      .category-children {
-        display: block;
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        padding-left: 15px;
-        padding-top: 0;
-      }
-
-      .category-children.active {
-        max-height: 1000px;
-        /* Daha büyük değer - kesilme olmasın */
-        padding-top: 5px;
-      }
-
-      .category-child {
-        line-height: 28px;
-        opacity: 0;
-        transform: translateX(-10px);
-        transition: opacity 0.3s ease 0.1s, transform 0.3s ease 0.1s;
-      }
-
-      .category-children.active .category-child {
-        opacity: 1;
-        transform: translateX(0);
-      }
-
-      .info-links li,
-      .info-links h3,
-      .favorites-section h3,
-      .social-links li {
-        line-height: 28px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <div class="page-container">
-    <aside class="left-sidebar">
-      <div class="logo">
-        <% if (settings?.site_logo) { %>
-        <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'Logo' %>">
-        <% } else { %>
-        <h1><%= settings?.site_name || 'RSAKA' %></h1>
-        <% } %>
-      </div>
-
-      <nav class="categories-nav">
-        <div class="info-links">
-          <ul>
-            <% if (settings?.catalog_pdf) { %>
-            <li><a href="<%= settings.catalog_pdf %>" download target="_blank">E KATALOG</a></li>
-            <% } else { %>
-            <li><a href="#" onclick="alert('Katalog henüz yüklenmemiş'); return false;">E KATALOG</a></li>
-            <% } %>
-            <li><a href="/references">REFERANSLAR</a></li>
-            <li><a href="/about">HAKKIMIZDA</a></li>
-            <li><a href="/contact">İLETİŞİM</a></li>
-          </ul>
-        </div>
-
-        <% if (categories && categories.length > 0) { %>
-        <% categories.forEach(category => { %>
-        <% const hasChildren = category.children && category.children.length > 0; %>
-        <div class="category-group <%= hasChildren ? 'has-children' : '' %>">
-          <div class="category-header">
-            <a href="/categories/<%= category.slug %>" class="category-main">
-              <%= category.name %>
-            </a>
-            <% if (hasChildren) { %>
-            <span class="category-toggle"></span>
-            <% } %>
-          </div>
-
-          <% if (hasChildren) { %>
-          <div class="category-children">
-            <% category.children.forEach(child => { %>
-            <a href="/categories/<%= child.slug %>" class="category-child">
-              <%= child.name %>
-            </a>
-            <% }) %>
-          </div>
-          <% } %>
-        </div>
-        <% }) %>
-        <% } %>
-      </nav>
-
-      <div class="info-links">
-        <ul>
-          <% if (settings?.contact_phone) { %>
-          <li><a href="tel:<%= settings.contact_phone %>">TELEFON</a></li>
-          <% } %>
-          <% if (settings?.contact_email) { %>
-          <li><a href="mailto:<%= settings.contact_email %>">MAİL</a></li>
-          <% } %>
-        </ul>
-      </div>
-    </aside>
-
-    <aside class="right-sidebar">
-      <div class="favorites-section">
-        <ul class="social-links">
-          <li><a href="/products">TÜM ÜRÜNLER</a></li>
-          <li><a href="/favorites">FAVORİLER</a></li>
-          <% if (settings?.social_instagram) { %>
-          <li><a href="<%= settings.social_instagram %>" target="_blank" rel="noopener">INSTAGRAM</a></li>
-          <% } %>
-          <% if (settings?.social_linkedin) { %>
-          <li><a href="<%= settings.social_linkedin %>" target="_blank" rel="noopener">LINKEDIN</a></li>
-          <% } %>
-          <% if (settings?.social_facebook) { %>
-          <li><a href="<%= settings.social_facebook %>" target="_blank" rel="noopener">FACEBOOK</a></li>
-          <% } %>
-        </ul>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <div class="background-image" style="background-image: url('<%= settings?.home_background || "/images/background.jpg" %>');"></div>
-    </main>
-  </div>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      console.log('Sayfa yüklendi');
-      console.log('Ekran genişliği:', window.innerWidth);
-
-      const toggles = document.querySelectorAll('.category-toggle');
-      console.log('Bulunan toggle sayısı:', toggles.length);
-
-      toggles.forEach(function(toggle, index) {
-        console.log('Toggle', index, 'için listener ekleniyor');
-
-        toggle.addEventListener('click', function(e) {
-          console.log('TIKLANDIIII!!! Toggle', index);
-          e.preventDefault();
-          e.stopPropagation();
-
-          const group = this.closest('.category-group');
-          const children = group.querySelector('.category-children');
-
-          console.log('Group bulundu:', !!group);
-          console.log('Children bulundu:', !!children);
-
-          this.classList.toggle('active');
-          children.classList.toggle('active');
-
-          console.log('Toggle active:', this.classList.contains('active'));
-          console.log('Children active:', children.classList.contains('active'));
-        });
-
-        // Touch event de ekle
-        toggle.addEventListener('touchstart', function(e) {
-          console.log('TOUCH EVENT!!! Toggle', index);
-          e.preventDefault();
-          e.stopPropagation();
-
-          const group = this.closest('.category-group');
-          const children = group.querySelector('.category-children');
-
-          this.classList.toggle('active');
-          children.classList.toggle('active');
-        }, {
-          passive: false
-        });
-      });
-    });
-  </script>
-</body>
-
-</html> -->
 <!DOCTYPE html>
 <html lang="tr">
 
@@ -477,6 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= settings?.site_name || 'RSAKA' %></title>
   <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'tr',
+        includedLanguages: 'en,tr',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <!-- ✅ PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
   <style>
     * {
       margin: 0;
@@ -573,6 +117,58 @@
       height: auto;
       margin-bottom: 20px;
       filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.3));
+    }
+
+    .language-switcher {
+      position: fixed;
+      top: 50px;
+      right: 35px;
+      z-index: 1000;
+    }
+
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      font-weight: 300;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    #google_translate_element {
+      display: none;
+    }
+
+    .goog-te-banner-frame.skiptranslate {
+      display: none !important;
+    }
+
+    body {
+      top: 0 !important;
+    }
+
+    .skiptranslate iframe {
+      display: none !important;
+    }
+
+    iframe.goog-te-banner-frame {
+      display: none !important;
+    }
+
+    body {
+      top: 0px !important;
+      position: static !important;
     }
 
     .categories-nav {
@@ -765,10 +361,191 @@
       width: 8px;
     }
 
-    /* MOBİL */
+    /* ✅ PDF Modal Stilleri */
+    .pdf-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 9999;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .pdf-modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .pdf-modal-content {
+      width: 90%;
+      height: 90%;
+      max-width: 1400px;
+      background: #525659;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.4s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .pdf-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px;
+      background: #2c2c2c;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .pdf-modal-header h2 {
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .pdf-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .pdf-page-info {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .pdf-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+    }
+
+    .pdf-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .pdf-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .pdf-modal-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .pdf-modal-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: rotate(90deg);
+    }
+
+    .pdf-modal-body {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      min-height: 0;
+      background: #525659;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pdf-canvas-container {
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #pdfCanvas {
+      max-width: 100%;
+      height: auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      background: white;
+    }
+
+    .pdf-loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #fff;
+      z-index: 1;
+    }
+
+    .pdf-loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top: 4px solid #c8b79c;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ✅ MOBİL RESPONSIVE */
     @media (max-width: 768px) {
       body {
         overflow: auto;
+        height: auto;
       }
 
       .page-container {
@@ -819,6 +596,11 @@
 
       .social-links {
         margin-top: 30px;
+      }
+
+      .language-switcher {
+        top: 30px;
+        right: 25px;
       }
 
       .category-group:hover .category-children {
@@ -936,6 +718,67 @@
         padding-left: 0;
         padding-right: 0;
       }
+
+      /* ✅ MOBİL PDF MODAL */
+      .pdf-modal-content {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        animation: none;
+      }
+
+      .pdf-modal-header {
+        padding: 15px 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .pdf-modal-header h2 {
+        font-size: 14px;
+        letter-spacing: 1.5px;
+        flex: 1 1 100%;
+      }
+
+      .pdf-controls {
+        flex: 1;
+        justify-content: flex-start;
+        gap: 10px;
+      }
+
+      .pdf-btn {
+        padding: 6px 12px;
+        font-size: 11px;
+      }
+
+      .pdf-page-info {
+        font-size: 12px;
+      }
+
+      .pdf-modal-close {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+      }
+
+      .pdf-modal-body {
+        padding: 10px;
+      }
+
+      .pdf-loading {
+        padding: 0 20px;
+      }
+
+      .pdf-loading-spinner {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 15px;
+      }
+
+      .pdf-loading p {
+        font-size: 14px;
+      }
     }
 
     @media (max-width: 480px) {
@@ -952,6 +795,36 @@
 
       .logo img {
         max-width: 120px;
+      }
+
+      .language-switcher {
+        top: 25px;
+        right: 20px;
+      }
+
+      .lang-btn {
+        padding: 6px 16px;
+        font-size: 10px;
+      }
+
+      .pdf-modal-header {
+        padding: 12px 15px;
+      }
+
+      .pdf-modal-header h2 {
+        font-size: 12px;
+        letter-spacing: 1px;
+      }
+
+      .pdf-modal-close {
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+      }
+
+      .pdf-btn {
+        padding: 5px 10px;
+        font-size: 10px;
       }
     }
   </style>
@@ -972,13 +845,12 @@
         <div class="info-links">
           <ul>
             <% if (settings?.catalog_pdf) { %>
-            <li><a href="<%= settings.catalog_pdf %>" download target="_blank">E KATALOG</a></li>
+            <li><a href="#" id="openCatalog">E KATALOG</a></li>
             <% } else { %>
             <li><a href="#" onclick="alert('Katalog henüz yüklenmemiş'); return false;">E KATALOG</a></li>
             <% } %>
+            <li><a href="/blog">BLOG</a></li>
             <li><a href="/references">REFERANSLAR</a></li>
-            <li><a href="/about">HAKKIMIZDA</a></li>
-            <li><a href="/contact">İLETİŞİM</a></li>
           </ul>
         </div>
 
@@ -1011,12 +883,8 @@
 
       <div class="info-links">
         <ul>
-          <% if (settings?.contact_phone) { %>
-          <li><a href="tel:<%= settings.contact_phone %>">TELEFON</a></li>
-          <% } %>
-          <% if (settings?.contact_email) { %>
-          <li><a href="mailto:<%= settings.contact_email %>">MAİL</a></li>
-          <% } %>
+          <li><a href="/about">HAKKIMIZDA</a></li>
+          <li><a href="/contact">İLETİŞİM</a></li>
         </ul>
       </div>
     </aside>
@@ -1042,10 +910,45 @@
     <main class="main-content">
       <div class="background-image" style="background-image: url('<%= settings?.home_background || "/images/background.jpg" %>');"></div>
     </main>
+
+    <div id="google_translate_element"></div>
+    <div class="language-switcher">
+      <button id="langBtn" class="lang-btn">EN</button>
+    </div>
+  </div>
+
+  <!-- ✅ PDF Modal with PDF.js -->
+  <div class="pdf-modal" id="pdfModal">
+    <div class="pdf-modal-content">
+      <div class="pdf-modal-header">
+        <h2>E-Katalog</h2>
+        <div class="pdf-controls">
+          <button class="pdf-btn" id="prevPage">◀ Önceki</button>
+          <span class="pdf-page-info">
+            <span id="pageNum">1</span> / <span id="pageCount">0</span>
+          </span>
+          <button class="pdf-btn" id="nextPage">Sonraki ▶</button>
+        </div>
+        <button class="pdf-modal-close" id="closePdfModal">&times;</button>
+      </div>
+      <div class="pdf-modal-body">
+        <div class="pdf-loading" id="pdfLoading">
+          <div class="pdf-loading-spinner"></div>
+          <p>Katalog yükleniyor...</p>
+        </div>
+        <div class="pdf-canvas-container">
+          <canvas id="pdfCanvas"></canvas>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
+    // PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
     document.addEventListener('DOMContentLoaded', function() {
+      // Kategori toggle işlevleri
       const toggles = document.querySelectorAll('.category-toggle');
 
       toggles.forEach(function(toggle) {
@@ -1073,6 +976,213 @@
           passive: false
         });
       });
+
+      // ✅ PDF.js Modal İşlevleri
+      const openCatalog = document.getElementById('openCatalog');
+      const pdfModal = document.getElementById('pdfModal');
+      const closePdfModal = document.getElementById('closePdfModal');
+      const pdfCanvas = document.getElementById('pdfCanvas');
+      const pdfLoading = document.getElementById('pdfLoading');
+      const catalogUrl = '<%= settings?.catalog_pdf || "" %>';
+
+      const prevPageBtn = document.getElementById('prevPage');
+      const nextPageBtn = document.getElementById('nextPage');
+      const pageNumSpan = document.getElementById('pageNum');
+      const pageCountSpan = document.getElementById('pageCount');
+
+      let pdfDoc = null;
+      let pageNum = 1;
+      let pageRendering = false;
+      let pageNumPending = null;
+      const scale = window.innerWidth <= 768 ? 1.0 : 1.5;
+
+      function renderPage(num) {
+        pageRendering = true;
+
+        pdfDoc.getPage(num).then(function(page) {
+          const viewport = page.getViewport({
+            scale: scale
+          });
+          const canvas = pdfCanvas;
+          const context = canvas.getContext('2d');
+
+          canvas.height = viewport.height;
+          canvas.width = viewport.width;
+
+          const renderContext = {
+            canvasContext: context,
+            viewport: viewport
+          };
+
+          const renderTask = page.render(renderContext);
+
+          renderTask.promise.then(function() {
+            pageRendering = false;
+            if (pageNumPending !== null) {
+              renderPage(pageNumPending);
+              pageNumPending = null;
+            }
+          });
+        });
+
+        pageNumSpan.textContent = num;
+      }
+
+      function queueRenderPage(num) {
+        if (pageRendering) {
+          pageNumPending = num;
+        } else {
+          renderPage(num);
+        }
+      }
+
+      function onPrevPage() {
+        if (pageNum <= 1) {
+          return;
+        }
+        pageNum--;
+        queueRenderPage(pageNum);
+        updateButtons();
+      }
+
+      function onNextPage() {
+        if (pageNum >= pdfDoc.numPages) {
+          return;
+        }
+        pageNum++;
+        queueRenderPage(pageNum);
+        updateButtons();
+      }
+
+      function updateButtons() {
+        prevPageBtn.disabled = pageNum <= 1;
+        nextPageBtn.disabled = pageNum >= pdfDoc.numPages;
+      }
+
+      if (openCatalog && catalogUrl) {
+        openCatalog.addEventListener('click', function(e) {
+          e.preventDefault();
+          pdfModal.classList.add('active');
+          document.body.style.overflow = 'hidden';
+          pdfLoading.style.display = 'block';
+
+          // PDF'i yükle
+          pdfjsLib.getDocument(catalogUrl).promise.then(function(pdfDoc_) {
+            pdfDoc = pdfDoc_;
+            pageCountSpan.textContent = pdfDoc.numPages;
+
+            // İlk sayfayı render et
+            renderPage(pageNum);
+            updateButtons();
+
+            // Loading'i gizle
+            pdfLoading.style.display = 'none';
+          }).catch(function(error) {
+            console.error('PDF yükleme hatası:', error);
+            pdfLoading.innerHTML = '<p style="color: #ff6b6b;">PDF yüklenemedi. Lütfen tekrar deneyin.</p>';
+          });
+        });
+      }
+
+      // Sayfa değiştirme butonları
+      prevPageBtn.addEventListener('click', onPrevPage);
+      nextPageBtn.addEventListener('click', onNextPage);
+
+      // Modal kapat fonksiyonu
+      function closeModal() {
+        pdfModal.classList.remove('active');
+        document.body.style.overflow = '';
+        pdfDoc = null;
+        pageNum = 1;
+        pdfLoading.style.display = 'block';
+        const context = pdfCanvas.getContext('2d');
+        context.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+      }
+
+      // X butonu ile kapat
+      closePdfModal.addEventListener('click', closeModal);
+
+      // Modal dışına tıklayınca kapat
+      pdfModal.addEventListener('click', function(e) {
+        if (e.target === pdfModal) {
+          closeModal();
+        }
+      });
+
+      // ESC tuşu ile kapat
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && pdfModal.classList.contains('active')) {
+          closeModal();
+        }
+      });
+
+      // Klavye ile sayfa değiştirme (sol/sağ ok tuşları)
+      document.addEventListener('keydown', function(e) {
+        if (!pdfModal.classList.contains('active')) return;
+
+        if (e.key === 'ArrowLeft') {
+          onPrevPage();
+        } else if (e.key === 'ArrowRight') {
+          onNextPage();
+        }
+      });
+
+      // Touch swipe desteği (mobil için)
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      pdfCanvas.addEventListener('touchstart', function(e) {
+        touchStartX = e.changedTouches[0].screenX;
+      }, false);
+
+      pdfCanvas.addEventListener('touchend', function(e) {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+      }, false);
+
+      function handleSwipe() {
+        if (touchEndX < touchStartX - 50) {
+          // Sola kaydırma - sonraki sayfa
+          onNextPage();
+        }
+        if (touchEndX > touchStartX + 50) {
+          // Sağa kaydırma - önceki sayfa
+          onPrevPage();
+        }
+      }
+
+      // Google Translate ile dil değiştirme
+      const langBtn = document.getElementById('langBtn');
+      let currentLang = localStorage.getItem('siteLang') || 'tr';
+
+      langBtn.textContent = currentLang === 'tr' ? 'EN' : 'TR';
+
+      function setCookie(name, value, days) {
+        let expires = "";
+        if (days) {
+          const date = new Date();
+          date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+          expires = "; expires=" + date.toUTCString();
+        }
+        document.cookie = name + "=" + (value || "") + expires + "; path=/";
+      }
+
+      function triggerGoogleTranslate(lang) {
+        const googleTranslateCookie = lang === 'en' ? '/tr/en' : '';
+        setCookie('googtrans', googleTranslateCookie, 1);
+        window.location.reload();
+      }
+
+      langBtn.addEventListener('click', function() {
+        currentLang = currentLang === 'tr' ? 'en' : 'tr';
+        localStorage.setItem('siteLang', currentLang);
+        langBtn.textContent = currentLang === 'tr' ? 'EN' : 'TR';
+        triggerGoogleTranslate(currentLang);
+      });
+
+      if (currentLang === 'en' && !document.cookie.includes('googtrans=/tr/en')) {
+        triggerGoogleTranslate('en');
+      }
     });
   </script>
 </body>

@@ -16,14 +16,20 @@ const storage = multer.diskStorage({
         let uploadPath = 'public/uploads/';
 
         // Field name'e göre klasör belirle
-        if (file.fieldname.includes('site_') || file.fieldname.includes('default_') || file.fieldname.includes('home_') || file.fieldname === 'catalog_pdf') {
+        if (file.fieldname.includes('site_') ||
+            file.fieldname.includes('default_') ||
+            file.fieldname.includes('home_') ||
+            file.fieldname.includes('about_') ||
+            file.fieldname === 'catalog_pdf') {
             uploadPath += 'settings/';
         } else if (file.fieldname === 'images' || file.fieldname.includes('product')) {
             uploadPath += 'products/';
         } else if (file.fieldname === 'image' && req.path.includes('categories')) {
             uploadPath += 'categories/';
         } else if (file.fieldname === 'image' && req.path.includes('references')) {
-            uploadPath += 'references/'; // ✅ Referanslar için özel klasör
+            uploadPath += 'references/';
+        } else if (file.fieldname === 'image' && req.path.includes('blogs')) {
+            uploadPath += 'blogs/';
         } else if (file.fieldname.includes('slider')) {
             uploadPath += 'sliders/';
         } else {

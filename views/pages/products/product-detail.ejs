@@ -1,0 +1,939 @@
+<div class="product-detail">
+  <div class="product-detail-content">
+    <div class="product-gallery">
+      <!-- Mevcut gallery kodu aynı -->
+      <div class="main-product-image">
+        <% 
+          let mainImage = settings?.default_product_image || 'https://via.placeholder.com/600x600/c8b79c/FFFFFF?text=Resim+Yok';
+          let productImages = [];
+          
+          if (product.images) {
+            if (typeof product.images === 'string') {
+              try {
+                productImages = JSON.parse(product.images);
+              } catch (e) {
+                productImages = [product.images];
+              }
+            } else if (Array.isArray(product.images)) {
+              productImages = product.images;
+            }
+          }
+          
+          if (productImages.length > 0) {
+            mainImage = productImages[0];
+          }
+        %>
+        <img id="mainImage" src="<%= mainImage %>" alt="<%= product.name %>">
+
+        <% if (productImages.length > 1) { %>
+        <button class="image-nav-btn prev" onclick="navigateMainImage(-1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button class="image-nav-btn next" onclick="navigateMainImage(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <% } %>
+      </div>
+
+      <% if (productImages.length > 1) { %>
+      <div class="thumbnail-wrapper <%= productImages.length > 4 ? 'has-overflow' : '' %>">
+        <% if (productImages.length > 4) { %>
+        <button class="thumb-nav-btn prev" onclick="scrollThumbnails(-1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <% } %>
+
+        <div class="product-thumbnails">
+          <% productImages.forEach((image, index) => { %>
+          <div class="product-thumbnail <%= index === 0 ? 'active' : '' %>" data-image="<%= image %>">
+            <img src="<%= image %>" alt="<%= product.name %> - <%= index + 1 %>">
+          </div>
+          <% }) %>
+        </div>
+
+        <% if (productImages.length > 4) { %>
+        <button class="thumb-nav-btn next" onclick="scrollThumbnails(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="product-info">
+      <div class="product-header">
+        <% if (product.categories && product.categories[0]) { %>
+        <div class="product-category-badge">
+          <%= product.categories[0].name %>
+        </div>
+        <% } %>
+        <h1 class="product-title"><%= product.name %></h1>
+      </div>
+
+      <% if (product.price) { %>
+      <div class="product-price-section">
+        <div class="product-price">
+          ₺<%= parseFloat(product.price).toLocaleString('tr-TR', {minimumFractionDigits: 2}) %>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (product.description) { %>
+      <div class="product-description-section">
+        <h3>Ürün Açıklaması</h3>
+        <p><%= product.description %></p>
+      </div>
+      <% } %>
+
+      <% if (product.material || product.color || product.dimensions) { %>
+      <div class="product-specs">
+        <% if (product.material) { %>
+        <div class="spec-item">
+          <span class="spec-label">Malzeme:</span>
+          <span class="spec-value"><%= product.material %></span>
+        </div>
+        <% } %>
+
+        <% if (product.color) { %>
+        <div class="spec-item">
+          <span class="spec-label">Renk:</span>
+          <span class="spec-value"><%= product.color %></span>
+        </div>
+        <% } %>
+
+        <% if (product.dimensions) { %>
+        <%
+          const dims = product.dimensions.replace(' cm', '').split(' x ').map(d => d.trim());
+        %>
+        <% if (dims[0]) { %>
+        <div class="spec-item">
+          <span class="spec-label">Genişlik:</span>
+          <span class="spec-value"><%= dims[0] %> cm</span>
+        </div>
+        <% } %>
+        <% if (dims[1]) { %>
+        <div class="spec-item">
+          <span class="spec-label">Yükseklik:</span>
+          <span class="spec-value"><%= dims[1] %> cm</span>
+        </div>
+        <% } %>
+        <% if (dims[2]) { %>
+        <div class="spec-item">
+          <span class="spec-label">Derinlik:</span>
+          <span class="spec-value"><%= dims[2] %> cm</span>
+        </div>
+        <% } %>
+        <% } %>
+      </div>
+      <% } %>
+
+      <!-- ✅ Butonlar Bölümü -->
+      <div class="product-actions">
+        <button class="btn-favorite" id="favoriteBtn" data-product-id="<%= product.id %>">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          Favorilere Ekle
+        </button>
+
+        <!-- ✅ Yeni İletişim Butonu -->
+        <a href="/contact" class="btn-contact">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Satın Almak İçin İletişime Geçin
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox aynı kalıyor -->
+<div class="lightbox" id="imageLightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+  <button class="lightbox-nav prev" onclick="event.stopPropagation(); navigateLightbox(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+  <img id="lightboxImage" src="" alt="" onclick="event.stopPropagation()">
+  <button class="lightbox-nav next" onclick="event.stopPropagation(); navigateLightbox(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<style>
+  /* Mevcut stiller aynı kalıyor, sadece yeni stiller ekleniyor */
+
+  /* Product Detail Sayfasına Özel CSS */
+  .product-detail {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-light);
+    border: 1px solid var(--border-color);
+  }
+
+  .product-detail-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    padding: 48px;
+  }
+
+  .product-gallery {
+    position: sticky;
+    top: 120px;
+    height: fit-content;
+  }
+
+  .main-product-image {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    position: relative;
+    cursor: zoom-in;
+  }
+
+  .main-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .main-product-image:hover img {
+    transform: scale(1.05);
+  }
+
+  .image-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 5;
+    opacity: 0;
+  }
+
+  .main-product-image:hover .image-nav-btn {
+    opacity: 1;
+  }
+
+  .image-nav-btn:hover {
+    background: var(--accent-color);
+    color: white;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .image-nav-btn.prev {
+    left: 16px;
+  }
+
+  .image-nav-btn.next {
+    right: 16px;
+  }
+
+  .image-nav-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .thumbnail-wrapper {
+    position: relative;
+  }
+
+  .product-thumbnails {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .product-thumbnails::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-thumbnail {
+    flex: 0 0 calc(25% - 9px);
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+  }
+
+  .product-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-thumbnail:hover {
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+  }
+
+  .product-thumbnail.active {
+    border-color: var(--accent-color);
+    box-shadow: 0 4px 12px rgba(200, 183, 156, 0.3);
+  }
+
+  .thumb-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    z-index: 5;
+  }
+
+  .thumbnail-wrapper.has-overflow .thumb-nav-btn {
+    display: flex;
+  }
+
+  .thumb-nav-btn:hover {
+    background: var(--accent-color);
+    color: white;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .thumb-nav-btn.prev {
+    left: -12px;
+  }
+
+  .thumb-nav-btn.next {
+    right: -12px;
+  }
+
+  .thumb-nav-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .product-header {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 24px;
+  }
+
+  .product-category-badge {
+    display: inline-block;
+    background: rgba(200, 183, 156, 0.15);
+    color: var(--accent-color);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+
+  .product-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary-color);
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .product-price-section {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .product-price {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent-color);
+  }
+
+  .product-description-section h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .product-description-section p {
+    color: var(--text-muted);
+    line-height: 1.8;
+    font-size: 15px;
+    white-space: pre-wrap;
+  }
+
+  .product-specs {
+    display: grid;
+    gap: 12px;
+  }
+
+  .spec-item {
+    display: flex;
+    padding: 14px;
+    background: #f8f9fa;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent-color);
+  }
+
+  .spec-label {
+    font-weight: 600;
+    color: var(--primary-color);
+    min-width: 120px;
+    font-size: 14px;
+  }
+
+  .spec-value {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* ✅ Butonlar */
+  .product-actions {
+    display: flex;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .btn-favorite,
+  .btn-contact {
+    flex: 1;
+    padding: 16px 32px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-decoration: none;
+    border: 2px solid var(--border-color);
+  }
+
+  .btn-favorite {
+    background: white;
+    color: var(--primary-color);
+  }
+
+  .btn-favorite:hover {
+    border-color: var(--favorite-color);
+    color: var(--favorite-color);
+    background: rgba(239, 68, 68, 0.05);
+  }
+
+  .btn-favorite.active {
+    background: var(--favorite-color);
+    color: white;
+    border-color: var(--favorite-color);
+  }
+
+  .btn-favorite svg {
+    transition: all 0.3s ease;
+  }
+
+  .btn-favorite.active svg {
+    fill: currentColor;
+  }
+
+  /* ✅ İletişim Butonu */
+  .btn-contact {
+    background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+    color: white;
+    border-color: var(--accent-color);
+  }
+
+  .btn-contact:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(200, 183, 156, 0.3);
+  }
+
+  .btn-contact svg {
+    flex-shrink: 0;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .lightbox.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .lightbox img {
+    max-width: 90%;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10001;
+  }
+
+  .lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(90deg);
+  }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10001;
+  }
+
+  .lightbox-nav:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .lightbox-nav.prev {
+    left: 30px;
+  }
+
+  .lightbox-nav.next {
+    right: 30px;
+  }
+
+  .lightbox-nav svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .lightbox-counter {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* ✅ Responsive */
+  @media (max-width: 968px) {
+    .product-detail-content {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding: 24px;
+    }
+
+    .product-gallery {
+      position: relative;
+      top: 0;
+    }
+
+    .image-nav-btn {
+      width: 36px;
+      height: 36px;
+      opacity: 1;
+    }
+
+    .image-nav-btn.prev {
+      left: 12px;
+    }
+
+    .image-nav-btn.next {
+      right: 12px;
+    }
+
+    .thumb-nav-btn {
+      width: 28px;
+      height: 28px;
+    }
+
+    .product-thumbnail {
+      flex: 0 0 calc(25% - 9px);
+    }
+
+    .product-title {
+      font-size: 24px;
+    }
+
+    .product-price {
+      font-size: 28px;
+    }
+
+    .spec-item {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spec-label {
+      min-width: auto;
+      font-size: 13px;
+    }
+
+    .spec-value {
+      font-size: 13px;
+    }
+
+    /* ✅ Mobilde butonlar dikey */
+    .product-actions {
+      flex-direction: column;
+    }
+
+    .btn-favorite,
+    .btn-contact {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .product-detail-content {
+      padding: 20px;
+    }
+
+    .product-thumbnail {
+      flex: 0 0 calc(33.333% - 8px);
+    }
+
+    .product-title {
+      font-size: 22px;
+    }
+
+    .product-price {
+      font-size: 26px;
+    }
+
+    .product-category-badge {
+      font-size: 11px;
+      padding: 5px 12px;
+    }
+
+    .btn-favorite,
+    .btn-contact {
+      padding: 14px 24px;
+      font-size: 14px;
+    }
+
+    .lightbox img {
+      max-width: 95%;
+      max-height: 80vh;
+    }
+
+    .lightbox-close {
+      top: 15px;
+      right: 15px;
+      width: 40px;
+      height: 40px;
+      font-size: 28px;
+    }
+
+    .lightbox-nav {
+      width: 40px;
+      height: 40px;
+    }
+
+    .lightbox-nav.prev {
+      left: 15px;
+    }
+
+    .lightbox-nav.next {
+      right: 15px;
+    }
+
+    .lightbox-nav svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .image-nav-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    .image-nav-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+</style>
+
+<!-- JavaScript aynı kalıyor -->
+<script>
+  let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+  let currentImageIndex = 0;
+  let productImages = [];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const thumbnails = document.querySelectorAll('.product-thumbnail');
+    thumbnails.forEach((thumb, index) => {
+      productImages.push(thumb.dataset.image);
+    });
+
+    const mainImage = document.getElementById('mainImage');
+    if (mainImage) {
+      mainImage.addEventListener('click', () => {
+        openLightbox(currentImageIndex);
+      });
+    }
+
+    thumbnails.forEach((thumb, index) => {
+      thumb.addEventListener('click', function() {
+        currentImageIndex = index;
+        const src = this.dataset.image;
+        document.getElementById('mainImage').src = src;
+        document.querySelectorAll('.product-thumbnail').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    const btn = document.getElementById('favoriteBtn');
+    const productId = parseInt(btn.dataset.productId);
+
+    if (favorites.includes(productId)) {
+      btn.classList.add('active');
+      btn.innerHTML = `
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+      </svg>
+      Favorilerden Çıkar
+    `;
+    }
+
+    btn.addEventListener('click', () => {
+      const index = favorites.indexOf(productId);
+
+      if (index > -1) {
+        favorites.splice(index, 1);
+        btn.classList.remove('active');
+        btn.innerHTML = `
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        Favorilere Ekle
+      `;
+        showNotification('Ürün favorilerden çıkarıldı', 'info');
+      } else {
+        favorites.push(productId);
+        btn.classList.add('active');
+        btn.innerHTML = `
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        Favorilerden Çıkar
+      `;
+        showNotification('Ürün favorilere eklendi', 'success');
+      }
+
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const lightbox = document.getElementById('imageLightbox');
+
+      if (e.key === 'Escape') {
+        if (lightbox && lightbox.classList.contains('active')) {
+          closeLightbox();
+        }
+      } else if (lightbox && lightbox.classList.contains('active')) {
+        if (e.key === 'ArrowLeft') {
+          navigateLightbox(-1);
+        } else if (e.key === 'ArrowRight') {
+          navigateLightbox(1);
+        }
+      }
+    });
+  });
+
+  function openLightbox(index) {
+    currentImageIndex = index;
+    const lightbox = document.getElementById('imageLightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const counter = document.getElementById('lightboxCounter');
+
+    lightboxImage.src = productImages[currentImageIndex];
+    counter.textContent = `${currentImageIndex + 1} / ${productImages.length}`;
+
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    const lightbox = document.getElementById('imageLightbox');
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function navigateLightbox(direction) {
+    currentImageIndex += direction;
+    if (currentImageIndex < 0) currentImageIndex = productImages.length - 1;
+    if (currentImageIndex >= productImages.length) currentImageIndex = 0;
+
+    const lightboxImage = document.getElementById('lightboxImage');
+    const counter = document.getElementById('lightboxCounter');
+
+    lightboxImage.src = productImages[currentImageIndex];
+    counter.textContent = `${currentImageIndex + 1} / ${productImages.length}`;
+
+    const mainImage = document.getElementById('mainImage');
+    if (mainImage) {
+      mainImage.src = productImages[currentImageIndex];
+    }
+
+    document.querySelectorAll('.product-thumbnail').forEach((t, i) => {
+      t.classList.toggle('active', i === currentImageIndex);
+    });
+  }
+
+  function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.textContent = message;
+    notification.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10000;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    font-size: 14px;
+    font-weight: 500;
+  `;
+
+    document.body.appendChild(notification);
+    setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+    setTimeout(() => {
+      notification.style.transform = 'translateX(100%)';
+      setTimeout(() => {
+        if (document.body.contains(notification)) {
+          document.body.removeChild(notification);
+        }
+      }, 300);
+    }, 3000);
+  }
+
+  function navigateMainImage(direction) {
+    currentImageIndex += direction;
+    if (currentImageIndex < 0) currentImageIndex = productImages.length - 1;
+    if (currentImageIndex >= productImages.length) currentImageIndex = 0;
+
+    const mainImage = document.getElementById('mainImage');
+    mainImage.src = productImages[currentImageIndex];
+
+    document.querySelectorAll('.product-thumbnail').forEach((t, i) => {
+      t.classList.toggle('active', i === currentImageIndex);
+    });
+  }
+
+  function scrollThumbnails(direction) {
+    const container = document.querySelector('.product-thumbnails');
+    const thumbnail = container.querySelector('.product-thumbnail');
+    const thumbnailWidth = thumbnail ? thumbnail.offsetWidth : 100;
+    const gap = 12;
+    const scrollAmount = (thumbnailWidth + gap) * 2;
+
+    container.scrollBy({
+      left: scrollAmount * direction,
+      behavior: 'smooth'
+    });
+  }
+</script>

@@ -1,710 +1,231 @@
-<!DOCTYPE html>
-<html lang="tr">
+<section class="references-section">
+  <div class="page-header">
+    <h1>Referanslarımız</h1>
+    <p>Birlikte çalıştığımız ve güvenini kazandığımız değerli iş ortaklarımız</p>
+    <% if (references && references.length > 0) { %>
+    <div class="references-count">
+      <%= references.length %> Referans
+    </div>
+    <% } %>
+  </div>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Referanslarımız - <%= settings?.site_name || 'RSAKA' %></title>
-  <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+  <div class="references-grid">
+    <% if (references && references.length > 0) { %>
+    <% references.forEach(reference => { %>
+    <div class="reference-card">
+      <div class="reference-image-wrapper">
+        <% if (reference.image) { %>
+        <img src="<%= reference.image %>" alt="<%= reference.name %>" class="reference-image" loading="lazy">
+        <% } else { %>
+        <div class="empty-image-placeholder">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1" opacity="0.3">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </div>
+        <% } %>
+        <div class="reference-badge">Partner</div>
+      </div>
+      <div class="reference-info">
+        <h3 class="reference-name"><%= reference.name %></h3>
+      </div>
+    </div>
+    <% }) %>
+    <% } else { %>
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+        <polyline points="7 3 7 8 15 8"></polyline>
+      </svg>
+      <h3>Henüz Referans Yok</h3>
+      <p>Şu anda görüntülenecek referans bulunmamaktadır.</p>
+    </div>
+    <% } %>
+  </div>
+</section>
 
-    :root {
-      --primary-color: #2c2c2c;
-      --accent-color: #c8b79c;
-      --accent-hover: #b9a589;
-      --text-muted: #6b7280;
-      --border-color: #e5e7eb;
-      --bg-color: #fafafa;
-      --card-bg: #ffffff;
-      --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.05);
-      --shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.07);
-      --shadow-heavy: 0 10px 25px rgba(0, 0, 0, 0.1);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-    }
+<style>
+  .references-section {
+    min-height: 80vh;
+  }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      color: var(--primary-color);
-      background: var(--bg-color);
-      line-height: 1.6;
-      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    }
+  .page-header {
+    margin-bottom: 48px;
+    text-align: center;
+  }
 
-    .container {
-      max-width: 1600px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
+  .page-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--primary-color);
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 32px 0;
-      margin-bottom: 48px;
-      border-bottom: 1px solid var(--border-color);
-      backdrop-filter: blur(10px);
-      background: rgba(250, 250, 250, 0.8);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
+  .page-header p {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
 
-    .logo {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--primary-color);
-      letter-spacing: -0.5px;
-    }
+  .references-count {
+    display: inline-block;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 500;
+    background: var(--card-bg);
+    padding: 8px 20px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+  }
 
-    .logo img {
-      max-height: 48px;
-      width: auto;
-      object-fit: contain;
-    }
+  .references-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 32px;
+    margin-bottom: 80px;
+  }
 
-    .logo a {
-      text-decoration: none;
-      color: inherit;
-      transition: all 0.3s ease;
-    }
+  .reference-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border: 1px solid var(--border-color);
+    position: relative;
+  }
 
-    .logo a:hover {
-      color: var(--accent-color);
-    }
+  .reference-card:hover {
+    box-shadow: var(--shadow-heavy);
+    transform: translateY(-8px);
+    border-color: rgba(200, 183, 156, 0.3);
+  }
 
-    .menu-toggle {
-      display: none;
-      width: 44px;
-      height: 44px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.3s ease;
-      z-index: 1001;
-    }
+  .reference-image-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 75%;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  }
 
-    .menu-toggle:hover {
-      background: var(--accent-color);
-      border-color: var(--accent-color);
-    }
+  .reference-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 24px;
+    transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
 
-    .menu-toggle span {
-      display: block;
-      width: 22px;
-      height: 2px;
-      background: var(--primary-color);
-      transition: all 0.3s ease;
-      border-radius: 2px;
-    }
+  .reference-card:hover .reference-image {
+    transform: scale(1.05);
+  }
 
-    .menu-toggle:hover span {
-      background: white;
-    }
+  .empty-image-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-    .menu-toggle.active span:nth-child(1) {
-      transform: rotate(45deg) translate(6px, 6px);
-    }
+  .reference-info {
+    padding: 24px;
+    text-align: center;
+  }
 
-    .menu-toggle.active span:nth-child(2) {
-      opacity: 0;
-    }
+  .reference-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-color);
+    line-height: 1.4;
+    margin: 0;
+  }
 
-    .menu-toggle.active span:nth-child(3) {
-      transform: rotate(-45deg) translate(6px, -6px);
-    }
+  .reference-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--accent-color);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+  }
 
-    .sidebar-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 999;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
+  .reference-card:hover .reference-badge {
+    opacity: 1;
+    transform: translateY(0);
+  }
 
-    .sidebar-overlay.active {
-      opacity: 1;
-    }
+  .empty-state {
+    text-align: center;
+    padding: 120px 20px;
+    color: var(--text-muted);
+    grid-column: 1 / -1;
+  }
 
-    .main-content {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 60px;
-      margin-bottom: 80px;
-    }
+  .empty-state svg {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 24px;
+    opacity: 0.3;
+  }
 
-    .sidebar {
-      position: sticky;
-      top: 120px;
-      height: fit-content;
-    }
+  .empty-state h3 {
+    font-size: 28px;
+    margin-bottom: 12px;
+    color: var(--primary-color);
+  }
 
-    .menu-section {
-      background: var(--card-bg);
-      padding: 32px;
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-light);
-      margin-bottom: 24px;
-      border: 1px solid var(--border-color);
-    }
-
-    .menu-section-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--primary-color);
-      letter-spacing: 0.5px;
-      margin-bottom: 20px;
-      text-transform: uppercase;
-      position: relative;
-      padding-bottom: 12px;
-    }
-
-    .menu-section-title::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 32px;
-      height: 2px;
-      background: var(--accent-color);
-      border-radius: 1px;
-    }
-
-    .category-group {
-      margin-bottom: 4px;
-      position: relative;
-    }
-
-    .category-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-    }
-
-    .category-toggle {
-      width: 20px;
-      height: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      color: var(--text-muted);
-      font-size: 12px;
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border-radius: 50%;
-      background: transparent;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .category-toggle::before {
-      content: '▼';
-      transition: transform 0.3s ease;
-    }
-
-    .category-toggle.expanded::before {
-      transform: rotate(180deg);
-    }
-
-    .category-group.has-children .category-main {
-      padding-right: 35px;
-    }
-
-    .category-group.has-children .category-toggle {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .category-children {
-      max-height: 0;
-      overflow: hidden;
-      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      margin-left: 0;
-      padding-left: 20px;
-      border-left: 2px solid var(--border-color);
-      margin-top: 0;
-      opacity: 0;
-    }
-
-    .category-children.expanded {
-      max-height: 500px;
-      padding-top: 8px;
-      padding-bottom: 8px;
-      opacity: 1;
-    }
-
-    @media (min-width: 969px) {
-      .category-group.has-children:hover .category-children {
-        max-height: 500px;
-        padding-top: 8px;
-        padding-bottom: 8px;
-        opacity: 1;
-      }
-
-      .category-group.has-children:hover .category-toggle::before {
-        transform: rotate(180deg);
-      }
-    }
-
-    .category-main,
-    .category-child {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 500;
-      line-height: 1.6;
-      display: block;
-      padding: 12px 16px;
-      border-radius: var(--radius-sm);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-    }
-
-    .category-child {
-      font-size: 14px;
-      padding: 8px 12px;
-      margin-bottom: 2px;
-      font-weight: 400;
-    }
-
-    .category-main:hover,
-    .category-child:hover {
-      color: var(--accent-color);
-      background: rgba(200, 183, 156, 0.08);
-      transform: translateX(4px);
-    }
-
-    .references-section {
-      min-height: 80vh;
-    }
-
-    .page-header {
-      margin-bottom: 48px;
-      text-align: center;
+  /* Responsive */
+  @media (max-width: 968px) {
+    .references-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
     }
 
     .page-header h1 {
-      font-size: 36px;
-      font-weight: 700;
-      color: var(--primary-color);
-      letter-spacing: -1px;
-      margin-bottom: 16px;
-    }
-
-    .page-header p {
-      font-size: 16px;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-    }
-
-    .references-count {
-      display: inline-block;
-      color: var(--text-muted);
-      font-size: 15px;
-      font-weight: 500;
-      background: var(--card-bg);
-      padding: 8px 20px;
-      border-radius: 20px;
-      border: 1px solid var(--border-color);
-    }
-
-    .references-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 32px;
-      margin-bottom: 80px;
-    }
-
-    .reference-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-      border: 1px solid var(--border-color);
-      position: relative;
-    }
-
-    .reference-card:hover {
-      box-shadow: var(--shadow-heavy);
-      transform: translateY(-8px);
-      border-color: rgba(200, 183, 156, 0.3);
-    }
-
-    .reference-image-wrapper {
-      position: relative;
-      width: 100%;
-      padding-top: 75%;
-      overflow: hidden;
-      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    }
-
-    .reference-image {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 24px;
-      transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-
-    .reference-card:hover .reference-image {
-      transform: scale(1.05);
+      font-size: 24px;
     }
 
     .reference-info {
-      padding: 24px;
-      text-align: center;
+      padding: 16px;
     }
 
     .reference-name {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--primary-color);
-      line-height: 1.4;
-      margin: 0;
+      font-size: 15px;
     }
 
     .reference-badge {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      background: var(--accent-color);
-      color: white;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      opacity: 0;
-      transform: translateY(-10px);
-      transition: all 0.3s ease;
-    }
-
-    .reference-card:hover .reference-badge {
       opacity: 1;
       transform: translateY(0);
+      font-size: 10px;
+      padding: 4px 8px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .references-grid {
+      gap: 12px;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 120px 20px;
-      color: var(--text-muted);
-      grid-column: 1 / -1;
+    .reference-image {
+      padding: 16px;
     }
-
-    .empty-state svg {
-      width: 120px;
-      height: 120px;
-      margin-bottom: 24px;
-      opacity: 0.3;
-    }
-
-    .empty-state h3 {
-      font-size: 28px;
-      margin-bottom: 12px;
-      color: var(--primary-color);
-    }
-
-    @media (max-width: 1200px) {
-      .main-content {
-        grid-template-columns: 280px 1fr;
-        gap: 40px;
-      }
-    }
-
-    @media (max-width: 968px) {
-      .container {
-        padding: 0 16px;
-      }
-
-      .menu-toggle {
-        display: flex;
-      }
-
-      .sidebar-overlay {
-        display: none;
-      }
-
-      .sidebar-overlay.active {
-        display: block;
-        opacity: 1;
-      }
-
-      .main-content {
-        grid-template-columns: 1fr;
-        gap: 32px;
-      }
-
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: -320px;
-        width: 300px;
-        height: 100vh;
-        background: var(--bg-color);
-        z-index: 1000;
-        overflow-y: auto;
-        transition: left 0.3s ease;
-        padding: 20px;
-      }
-
-      .sidebar.active {
-        left: 0;
-        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
-      }
-
-      .menu-section {
-        padding: 24px;
-      }
-
-      .references-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 16px;
-      }
-
-      .page-header h1 {
-        font-size: 24px;
-      }
-
-      .reference-info {
-        padding: 16px;
-      }
-
-      .reference-name {
-        font-size: 15px;
-      }
-
-      .reference-badge {
-        opacity: 1;
-        transform: translateY(0);
-        font-size: 10px;
-        padding: 4px 8px;
-      }
-
-      .category-toggle {
-        pointer-events: auto !important;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .header {
-        padding: 20px 0;
-        margin-bottom: 24px;
-      }
-
-      .logo {
-        font-size: 20px;
-      }
-
-      .logo img {
-        max-height: 36px;
-      }
-
-      .sidebar {
-        width: 280px;
-        left: -300px;
-      }
-
-      .references-grid {
-        gap: 12px;
-      }
-
-      .reference-image {
-        padding: 16px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <div class="container">
-    <header class="header">
-      <div class="logo">
-        <a href="/">
-          <% if (settings?.site_logo) { %>
-          <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'RSAKA' %>">
-          <% } else { %>
-          <%= settings?.site_name || 'RSAKA' %>
-          <% } %>
-        </a>
-      </div>
-
-      <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-    </header>
-
-    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
-
-    <div class="main-content">
-      <aside class="sidebar" id="sidebar">
-        <div class="menu-section">
-          <h3 class="menu-section-title">Kategoriler</h3>
-          <nav class="categories-nav">
-            <div class="category-group">
-              <div class="category-header">
-                <a href="/products" class="category-main">
-                  Tüm Ürünler
-                </a>
-              </div>
-            </div>
-
-            <% if (categories && categories.length > 0) { %>
-            <% categories.forEach(category => { %>
-            <%
-              const hasChildren = category.children && category.children.length > 0;
-              const groupClasses = [];
-              if (hasChildren) groupClasses.push('has-children');
-            %>
-
-            <div class="category-group <%= groupClasses.join(' ') %>">
-              <div class="category-header">
-                <a href="/categories/<%= category.slug %>" class="category-main">
-                  <%= category.name %>
-                </a>
-                <% if (hasChildren) { %>
-                <span class="category-toggle"></span>
-                <% } %>
-              </div>
-
-              <% if (hasChildren) { %>
-              <div class="category-children">
-                <% category.children.forEach(child => { %>
-                <a href="/categories/<%= child.slug %>" class="category-child">
-                  <%= child.name %>
-                </a>
-                <% }) %>
-              </div>
-              <% } %>
-            </div>
-            <% }) %>
-            <% } %>
-          </nav>
-        </div>
-      </aside>
-
-      <section class="references-section">
-        <div class="page-header">
-          <h1>Referanslarımız</h1>
-          <p>Birlikte çalıştığımız ve güvenini kazandığımız değerli iş ortaklarımız</p>
-          <% if (references && references.length > 0) { %>
-          <div class="references-count">
-            <%= references.length %> Referans
-          </div>
-          <% } %>
-        </div>
-
-        <div class="references-grid">
-          <% if (references && references.length > 0) { %>
-          <% references.forEach(reference => { %>
-          <div class="reference-card">
-            <div class="reference-image-wrapper">
-              <% if (reference.image) { %>
-              <img src="<%= reference.image %>" alt="<%= reference.name %>" class="reference-image" loading="lazy">
-              <% } else { %>
-              <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
-                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1" opacity="0.3">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                  <polyline points="21 15 16 10 5 21"></polyline>
-                </svg>
-              </div>
-              <% } %>
-              <div class="reference-badge">Partner</div>
-            </div>
-            <div class="reference-info">
-              <h3 class="reference-name"><%= reference.name %></h3>
-            </div>
-          </div>
-          <% }) %>
-          <% } else { %>
-          <div class="empty-state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-              <polyline points="17 21 17 13 7 13 7 21"></polyline>
-              <polyline points="7 3 7 8 15 8"></polyline>
-            </svg>
-            <h3>Henüz Referans Yok</h3>
-            <p>Şu anda görüntülenecek referans bulunmamaktadır.</p>
-          </div>
-          <% } %>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <script>
-    function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
-      const menuToggle = document.getElementById('menuToggle');
-
-      sidebar.classList.toggle('active');
-      overlay.classList.toggle('active');
-      menuToggle.classList.toggle('active');
-      document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
-    }
-
-    function closeSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebarOverlay');
-      const menuToggle = document.getElementById('menuToggle');
-
-      sidebar.classList.remove('active');
-      overlay.classList.remove('active');
-      menuToggle.classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('.category-toggle').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (window.innerWidth <= 968) {
-            const categoryGroup = this.closest('.category-group');
-            const children = categoryGroup.querySelector('.category-children');
-            children.classList.toggle('expanded');
-            this.classList.toggle('expanded');
-          }
-        });
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeSidebar();
-        }
-      });
-    });
-  </script>
-</body>
-
-</html>
+  }
+</style>

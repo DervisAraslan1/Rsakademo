@@ -1,16 +1,13 @@
 // src/controllers/admin/categoryController.js
-const { Category, Product, Logs } = require('../../models');
+const { Category, Product, Logs, sequelize } = require('../../models');
 const { Op } = require('sequelize');
-const path = require('path');
-const fs = require('fs');
 
 const adminCategoryController = {
-    // Kategori listesi
+    // ✅ Kategorileri hiyerarşik olarak getir
     index: async (req, res) => {
         try {
             const showDeleted = req.query.showDeleted === '1';
 
-            // Süper admin ise ve showDeleted aktifse visible: 0, değilse visible: 1
             let whereCondition = {};
             if (req.session.admin.role === 'super_admin' && showDeleted) {
                 whereCondition.visible = 0;
@@ -18,18 +15,41 @@ const adminCategoryController = {
                 whereCondition.visible = 1;
             }
 
-            const categories = await Category.findAll({
+            // ✅ Önce ana kategorileri getir
+            const mainCategories = await Category.findAll({
+                where: {
+                    ...whereCondition,
+                    parent_id: null
+                },
+                include: [{
+                    model: Category,
+                    as: 'children',
+                    where: { visible: whereCondition.visible },
+                    required: false,
+                    order: [['order', 'ASC'], ['name', 'ASC']]  // Alt kategoriler kendi içinde sıralı
+                }],
+                order: [['order', 'ASC'], ['name', 'ASC']]  // Ana kategoriler kendi içinde sıralı
+            });
+
+            // ✅ Tüm kategorileri düz liste olarak al (tablo için)
+            // FIX: MariaDB NULLS FIRST desteklemiyor, bunun yerine CASE WHEN kullanıyoruz
+            const allCategories = await Category.findAll({
                 where: whereCondition,
                 include: [{
                     model: Category,
                     as: 'parent',
                     attributes: ['id', 'name']
                 }],
-                order: [['name', 'ASC']]
+                order: [
+                    [sequelize.literal('CASE WHEN `Category`.`parent_id` IS NULL THEN 0 ELSE 1 END'), 'ASC'],
+                    ['parent_id', 'ASC'],
+                    ['order', 'ASC'],
+                    ['name', 'ASC']
+                ]
             });
 
-            // Her kategori için ürün sayısını hesapla
-            for (let category of categories) {
+            // Ürün sayılarını hesapla
+            for (let category of allCategories) {
                 const productCount = await Product.count({
                     include: [{
                         model: Category,
@@ -52,7 +72,8 @@ const adminCategoryController = {
                     'delete': 'Kategori silinirken hata oluştu',
                     'create': 'Kategori oluşturulurken hata oluştu',
                     'update': 'Kategori güncellenirken hata oluştu',
-                    'restore': 'Kategori geri yüklenirken hata oluştu'
+                    'restore': 'Kategori geri yüklenirken hata oluştu',
+                    'circular': 'Döngüsel kategori ilişkisi oluşturulamaz'
                 };
                 error = errors[req.query.error] || 'Bir hata oluştu';
             }
@@ -61,7 +82,8 @@ const adminCategoryController = {
                 title: 'Kategori Yönetimi',
                 layout: 'admin/layout',
                 currentPage: 'categories',
-                categories,
+                categories: allCategories,  // Tablo için
+                mainCategories,             // Hiyerarşi için
                 showDeleted,
                 success,
                 error,
@@ -74,13 +96,19 @@ const adminCategoryController = {
         }
     },
 
-    // Kategori ekleme sayfası
     create: async (req, res) => {
         try {
+            // ✅ Üst kategori seçimi için kategorileri getir
+            const categories = await Category.findAll({
+                where: { visible: 1, parent_id: null },
+                order: [['order', 'ASC'], ['name', 'ASC']]
+            });
+
             res.render('admin/categories/create', {
                 title: 'Yeni Kategori Ekle',
                 layout: 'admin/layout',
                 currentPage: 'categories',
+                categories,
                 admin: req.session.admin
             });
 
@@ -127,12 +155,21 @@ const adminCategoryController = {
                 slug = tempSlug;
             }
 
+            // ✅ Aynı seviyedeki son sırayı bul (parent_id'ye göre)
+            const whereCondition = parent_id ?
+                { visible: 1, parent_id: parent_id } :
+                { visible: 1, parent_id: null };
+
+            const maxOrder = await Category.max('order', { where: whereCondition });
+            const newOrder = (maxOrder || 0) + 10;
+
             // Kategoriyi oluştur
             const category = await Category.create({
                 name,
                 slug,
                 description: description || null,
-                parent_id: parent_id || null
+                parent_id: parent_id || null,
+                order: newOrder
             });
 
             await Logs.logAction(Logs.ACTIONS.CREATE, 'categories', category.id, null, category.toJSON(), req);
@@ -155,14 +192,13 @@ const adminCategoryController = {
                 return res.redirect('/admin/categories?error=notfound');
             }
 
-            // ✅ Döngüsel referans kontrolü
+            // Döngüsel referans kontrolü
             if (parent_id) {
                 const hasCircular = await checkCircularReference(parseInt(categoryId), parseInt(parent_id));
                 if (hasCircular) {
                     return res.redirect(`/admin/categories/${categoryId}/edit?error=circular`);
                 }
 
-                // ✅ Alt kategorilerden birini üst kategori yapma kontrolü
                 const childIds = await getAllChildIds(parseInt(categoryId));
                 if (childIds.includes(parseInt(parent_id))) {
                     return res.redirect(`/admin/categories/${categoryId}/edit?error=circular`);
@@ -207,12 +243,25 @@ const adminCategoryController = {
                 slug = tempSlug;
             }
 
+            // ✅ Parent değişti mi kontrol et
+            const parentChanged = category.parent_id != parent_id;
+
             await category.update({
                 name,
                 slug,
                 description,
                 parent_id: parent_id || null
             });
+
+            // ✅ Eğer parent değiştiyse, yeni seviyedeki son sıraya koy
+            if (parentChanged) {
+                const whereCondition = parent_id ?
+                    { visible: 1, parent_id: parent_id } :
+                    { visible: 1, parent_id: null };
+
+                const maxOrder = await Category.max('order', { where: whereCondition });
+                await category.update({ order: (maxOrder || 0) + 10 });
+            }
 
             await Logs.logAction(Logs.ACTIONS.UPDATE, 'categories', category.id, oldValues, category.toJSON(), req);
 
@@ -224,7 +273,6 @@ const adminCategoryController = {
         }
     },
 
-    // Kategori düzenleme sayfası
     edit: async (req, res) => {
         try {
             const category = await Category.findByPk(req.params.id);
@@ -233,11 +281,22 @@ const adminCategoryController = {
                 return res.redirect('/admin/categories?error=notfound');
             }
 
+            // ✅ Üst kategori seçimi için kategorileri getir
+            const categories = await Category.findAll({
+                where: {
+                    visible: 1,
+                    parent_id: null,
+                    id: { [Op.ne]: req.params.id }  // Kendisi hariç
+                },
+                order: [['order', 'ASC'], ['name', 'ASC']]
+            });
+
             res.render('admin/categories/edit', {
                 title: `Düzenle: ${category.name}`,
                 layout: 'admin/layout',
                 currentPage: 'categories',
                 category,
+                categories,
                 admin: req.session.admin
             });
 
@@ -252,7 +311,6 @@ const adminCategoryController = {
             });
         }
     },
-
 
     // Kategori silme (soft delete)
     deleteForm: async (req, res) => {
@@ -476,8 +534,41 @@ const adminCategoryController = {
             console.error('Admin category restore error:', error);
             res.redirect('/admin/categories?error=restore');
         }
-    }
+    },
 
+    updateOrder: async (req, res) => {
+        try {
+            const { categories } = req.body;
+
+            if (!categories || !Array.isArray(categories)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Geçersiz veri formatı'
+                });
+            }
+
+            // Her kategoriyi güncelle
+            for (const categoryData of categories) {
+                const { id, order } = categoryData;
+
+                if (!id || order === undefined) continue;
+
+                await Category.update(
+                    { order: parseInt(order) },
+                    { where: { id: id } }
+                );
+            }
+
+            res.json({ success: true, message: 'Sıralama güncellendi' });
+
+        } catch (error) {
+            console.error('Update order error:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Sıralama güncellenirken hata oluştu: ' + error.message
+            });
+        }
+    }
 };
 
 const checkCircularReference = async (categoryId, parentId) => {
@@ -489,7 +580,7 @@ const checkCircularReference = async (categoryId, parentId) => {
 
     while (currentParent) {
         if (visited.has(currentParent.id)) {
-            return true; // Döngü tespit edildi
+            return true;
         }
         visited.add(currentParent.id);
 

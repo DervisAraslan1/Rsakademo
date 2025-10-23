@@ -26,6 +26,10 @@
   <table class="table furniture-table">
     <thead>
       <tr>
+        <th style="width: 50px;">
+          <i class="fas fa-grip-vertical" title="Sürükle & Bırak"></i>
+        </th>
+        <th style="width: 80px;">Sıra</th>
         <th>Kategori Adı</th>
         <th>Üst Kategori</th>
         <th>Açıklama</th>
@@ -34,9 +38,31 @@
         <th>İşlemler</th>
       </tr>
     </thead>
-    <tbody>
-      <% categories.forEach(category => { %>
-      <tr <%= category.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
+    <tbody id="categoryTableBody">
+      <% 
+        // Ana kategorileri grupla
+        const mainCategories = categories.filter(c => !c.parent_id);
+        const subCategories = {};
+        
+        categories.forEach(c => {
+          if (c.parent_id) {
+            if (!subCategories[c.parent_id]) subCategories[c.parent_id] = [];
+            subCategories[c.parent_id].push(c);
+          }
+        });
+        
+        // Ana kategorileri ve alt kategorilerini render et
+        mainCategories.forEach(category => {
+      %>
+      <tr class="category-row <%= category.visible === 0 ? 'deleted' : '' %>" data-id="<%= category.id %>" data-parent="<%= category.parent_id || '' %>" <%= category.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
+        <td class="drag-handle" style="cursor: grab; text-align: center;">
+          <i class="fas fa-grip-vertical" style="color: var(--oak-brown);"></i>
+        </td>
+        <td>
+          <span class="badge" style="background: var(--oak-brown); color: white; padding: 6px 12px; border-radius: 15px;">
+            <%= category.order %>
+          </span>
+        </td>
         <td>
           <strong><%= category.name %></strong>
           <% if (category.visible === 0) { %>
@@ -44,16 +70,9 @@
           <% } %>
         </td>
         <td>
-          <% if (category.parent) { %>
-          <span class="badge" style="background: var(--cedar); color: white; padding: 6px 10px; border-radius: 15px; font-size: 11px;">
-            <i class="fas fa-level-up-alt"></i>
-            <%= category.parent.name %>
-          </span>
-          <% } else { %>
           <span class="badge" style="background: var(--pine-green); color: white; padding: 6px 10px; border-radius: 15px; font-size: 11px;">
             <i class="fas fa-crown"></i> Ana Kategori
           </span>
-          <% } %>
         </td>
         <td>
           <% if (category.description) { %>
@@ -74,14 +93,12 @@
         <td>
           <div class="btn-group">
             <% if (category.visible === 0) { %>
-            <!-- Geri Yükle Butonu -->
             <form action="/admin/categories/<%= category.id %>/restore" method="POST" style="display: inline;">
               <button type="submit" class="btn btn-sm btn-outline-success" title="Geri Yükle">
                 <i class="fas fa-trash-restore"></i>
               </button>
             </form>
             <% } else { %>
-            <!-- Normal İşlemler -->
             <button type="button" class="btn btn-sm btn-outline-secondary btn-parent" data-id="<%= category.id %>" data-name="<%= category.name %>" data-parent="<%= category.parent_id || '' %>" title="Üst Kategori">
               <i class="fas fa-sitemap"></i>
             </button>
@@ -95,10 +112,91 @@
           </div>
         </td>
       </tr>
+
+      <%
+        // Alt kategorileri render et
+        if (subCategories[category.id]) {
+          subCategories[category.id].forEach(subCat => {
+      %>
+      <tr class="category-row sub-category <%= subCat.visible === 0 ? 'deleted' : '' %>" data-id="<%= subCat.id %>" data-parent="<%= subCat.parent_id %>" <%= subCat.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
+        <td class="drag-handle" style="cursor: grab; text-align: center; padding-left: 30px;">
+          <i class="fas fa-grip-vertical" style="color: var(--cedar);"></i>
+        </td>
+        <td>
+          <span class="badge" style="background: var(--cedar); color: white; padding: 6px 12px; border-radius: 15px;">
+            <%= subCat.order %>
+          </span>
+        </td>
+        <td style="padding-left: 40px;">
+          <i class="fas fa-level-up-alt" style="color: var(--cedar); margin-right: 8px;"></i>
+          <strong><%= subCat.name %></strong>
+          <% if (subCat.visible === 0) { %>
+          <span class="badge bg-danger ms-2" style="font-size: 10px;">SİLİNDİ</span>
+          <% } %>
+        </td>
+        <td>
+          <span class="badge" style="background: var(--cedar); color: white; padding: 6px 10px; border-radius: 15px; font-size: 11px;">
+            <i class="fas fa-level-up-alt"></i>
+            <%= category.name %>
+          </span>
+        </td>
+        <td>
+          <% if (subCat.description) { %>
+          <%= subCat.description.substring(0, 60) %>
+          <%= subCat.description.length > 60 ? '...' : '' %>
+          <% } else { %>
+          <span class="text-muted">-</span>
+          <% } %>
+        </td>
+        <td>
+          <span class="badge" style="background: var(--oak-brown); color: white; padding: 8px 12px; border-radius: 20px;">
+            <%= subCat.productCount %> ürün
+          </span>
+        </td>
+        <td>
+          <%= new Date(subCat.createdAt).toLocaleDateString('tr-TR') %>
+        </td>
+        <td>
+          <div class="btn-group">
+            <% if (subCat.visible === 0) { %>
+            <form action="/admin/categories/<%= subCat.id %>/restore" method="POST" style="display: inline;">
+              <button type="submit" class="btn btn-sm btn-outline-success" title="Geri Yükle">
+                <i class="fas fa-trash-restore"></i>
+              </button>
+            </form>
+            <% } else { %>
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-parent" data-id="<%= subCat.id %>" data-name="<%= subCat.name %>" data-parent="<%= subCat.parent_id || '' %>" title="Üst Kategori">
+              <i class="fas fa-sitemap"></i>
+            </button>
+            <a href="/admin/categories/<%= subCat.id %>/edit" class="btn btn-sm btn-outline-primary" title="Düzenle">
+              <i class="fas fa-edit"></i>
+            </a>
+            <a href="/admin/categories/<%= subCat.id %>/delete" class="btn btn-sm btn-outline-danger" title="Sil">
+              <i class="fas fa-trash"></i>
+            </a>
+            <% } %>
+          </div>
+        </td>
+      </tr>
+      <% 
+          });
+        }
+      %>
       <% }) %>
     </tbody>
   </table>
 </div>
+
+<!-- ✅ Sıralama Kaydet Butonu -->
+<% if (!showDeleted) { %>
+<div class="text-center mt-3">
+  <button id="saveOrderBtn" class="btn-furniture btn-primary-furniture" style="display: none;">
+    <i class="fas fa-save"></i>
+    Sıralamayı Kaydet
+  </button>
+</div>
+<% } %>
+
 <% } else { %>
 <div class="text-center py-5">
   <i class="fas fa-tags fa-5x mb-3" style="color: var(--walnut); opacity: 0.3;"></i>
@@ -148,6 +246,28 @@
 <!-- Overlay -->
 <div id="parentOverlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9998;" onclick="closeParentDropdown()"></div>
 
+<!-- ✅ SortableJS CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
+<style>
+  .sub-category {
+    background: rgba(205, 133, 63, 0.03);
+  }
+
+  .sortable-ghost {
+    opacity: 0.4;
+    background: rgba(139, 69, 19, 0.1);
+  }
+
+  .sortable-drag {
+    cursor: grabbing !important;
+  }
+
+  .drag-handle:active {
+    cursor: grabbing !important;
+  }
+</style>
+
 <script>
   function closeParentDropdown() {
     document.getElementById('parentDropdown').style.display = 'none';
@@ -160,10 +280,107 @@
     const parentForm = document.getElementById('parentForm');
     const parentSelect = document.getElementById('parentSelect');
     const categoryName = document.getElementById('categoryName');
+    const saveOrderBtn = document.getElementById('saveOrderBtn');
+    const tbody = document.getElementById('categoryTableBody');
 
     let currentCategoryId = null;
     let allCategories = <%- JSON.stringify(categories) %>;
+    let hasChanges = false;
 
+    // ✅ Drag & Drop (sadece silinen kategoriler gösterilmiyorsa)
+    <% if (!showDeleted) { %>
+    const sortable = new Sortable(tbody, {
+      animation: 150,
+      handle: '.drag-handle',
+      ghostClass: 'sortable-ghost',
+      dragClass: 'sortable-drag',
+      onEnd: function(evt) {
+        hasChanges = true;
+        saveOrderBtn.style.display = 'inline-flex';
+        updateOrderNumbers();
+      }
+    });
+    <% } %>
+
+    // Sıra numaralarını güncelle
+    function updateOrderNumbers() {
+      const rows = tbody.querySelectorAll('.category-row');
+      let mainOrder = 10;
+      let subOrders = {};
+
+      rows.forEach(row => {
+        const parentId = row.getAttribute('data-parent');
+        const badge = row.querySelector('td:nth-child(2) .badge');
+
+        if (!parentId) {
+          // Ana kategori
+          badge.textContent = mainOrder;
+          mainOrder += 10;
+          subOrders[row.getAttribute('data-id')] = 10;
+        } else {
+          // Alt kategori
+          if (!subOrders[parentId]) subOrders[parentId] = 10;
+          badge.textContent = subOrders[parentId];
+          subOrders[parentId] += 10;
+        }
+      });
+    }
+
+    // Sıralamayı kaydet
+    if (saveOrderBtn) {
+      saveOrderBtn.addEventListener('click', async function() {
+        const rows = tbody.querySelectorAll('.category-row');
+        const updates = [];
+
+        rows.forEach(row => {
+          const id = row.getAttribute('data-id');
+          const parentId = row.getAttribute('data-parent') || null;
+          const order = parseInt(row.querySelector('td:nth-child(2) .badge').textContent);
+          updates.push({
+            id,
+            parentId,
+            order
+          });
+        });
+
+        try {
+          const response = await fetch('/admin/categories/update-order', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              categories: updates
+            })
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            hasChanges = false;
+            saveOrderBtn.style.display = 'none';
+
+            // Başarı mesajı
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success';
+            alert.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 10000; min-width: 300px;';
+            alert.innerHTML = '<i class="fas fa-check-circle"></i> Sıralama başarıyla kaydedildi!';
+            document.body.appendChild(alert);
+
+            setTimeout(() => {
+              alert.remove();
+            }, 3000);
+          } else {
+            alert('Sıralama kaydedilemedi: ' + result.message);
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          alert('Bir hata oluştu!');
+        }
+      });
+    }
+
+    // Üst kategori değiştirme
     document.querySelectorAll('.btn-parent').forEach(btn => {
       btn.addEventListener('click', function(e) {
         e.preventDefault();
@@ -179,7 +396,7 @@
         parentSelect.innerHTML = '<option value="">Ana Kategori (Üst Yok)</option>';
 
         allCategories.forEach(cat => {
-          if (cat.id != currentCategoryId && !isChildOf(cat.id, currentCategoryId)) {
+          if (cat.id != currentCategoryId && !isChildOf(cat.id, currentCategoryId) && !cat.parent_id) {
             const option = document.createElement('option');
             option.value = cat.id;
             option.textContent = cat.name;
@@ -205,5 +422,13 @@
       if (category.parent_id == parentId) return true;
       return isChildOf(category.parent_id, parentId);
     }
+
+    // Sayfa değiştirildiğinde uyar
+    window.addEventListener('beforeunload', function(e) {
+      if (hasChanges) {
+        e.preventDefault();
+        e.returnValue = 'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istediğinize emin misiniz?';
+      }
+    });
   });
 </script>

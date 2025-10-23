@@ -71,7 +71,7 @@ const adminSettingsController = {
                 social_instagram,
                 social_twitter,
                 social_linkedin,
-                maintenance_mode // ✅ Ekle
+                maintenance_mode
             } = req.body;
 
             // HTML etiketlerini temizle
@@ -174,6 +174,22 @@ const adminSettingsController = {
                     await Settings.upsert({
                         key: 'home_background',
                         value: bgPath
+                    });
+                }
+
+                // ✅ Hakkımızda Görseli
+                if (req.files.about_image && req.files.about_image.length > 0) {
+                    const aboutImagePath = `/uploads/settings/${req.files.about_image[0].filename}`;
+                    const oldAboutImage = await Settings.findOne({ where: { key: 'about_image' } });
+                    if (oldAboutImage && oldAboutImage.value) {
+                        const oldAboutImagePath = path.join(__dirname, '../../public', oldAboutImage.value);
+                        if (fs.existsSync(oldAboutImagePath)) {
+                            fs.unlinkSync(oldAboutImagePath);
+                        }
+                    }
+                    await Settings.upsert({
+                        key: 'about_image',
+                        value: aboutImagePath
                     });
                 }
 

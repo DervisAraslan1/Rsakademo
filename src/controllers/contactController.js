@@ -1,9 +1,28 @@
-const { Contact, Settings } = require('../models');
+const { Contact, Settings, Category } = require('../models');
 
 const contactController = {
     // İletişim sayfası
     index: async (req, res) => {
         try {
+            // Kategorileri çek (sidebar için)
+            const categories = await Category.findAll({
+                where: {
+                    visible: 1,
+                    parent_id: null
+                },
+                include: [{
+                    model: Category,
+                    as: 'children',
+                    where: { visible: 1 },
+                    required: false
+                }],
+                order: [
+                    ['name', 'ASC'],
+                    [{ model: Category, as: 'children' }, 'name', 'ASC']
+                ]
+            });
+
+            // Settings
             const settingsData = await Settings.findAll();
             const settings = {};
             settingsData.forEach(s => {
@@ -11,13 +30,18 @@ const contactController = {
             });
 
             res.render('pages/contact', {
-                title: 'İletişim',
+                title: settings.site_name || 'RSAKA',
+                categories,
                 settings,
+                currentCategory: null,
                 success: req.query.success
             });
         } catch (error) {
             console.error('Contact page error:', error);
-            res.status(500).send('Sayfa yüklenirken hata oluştu');
+            res.status(500).render('pages/error', {
+                title: 'Hata',
+                message: 'Sayfa yüklenirken hata oluştu'
+            });
         }
     },
 
@@ -66,6 +90,7 @@ const contactController = {
             });
         }
     },
+
     // Admin - Mesajları listele
     adminList: async (req, res) => {
         try {
@@ -73,7 +98,7 @@ const contactController = {
                 order: [['createdAt', 'DESC']]
             });
 
-            res.render('admin/contact/index', {  // ✅ Değişti
+            res.render('admin/contact/index', {
                 currentPage: 'contacts',
                 layout: 'admin/layout',
                 contacts
@@ -97,7 +122,7 @@ const contactController = {
                 await contact.update({ status: 'read' });
             }
 
-            res.render('admin/contact/detail', {  // ✅ Değişti
+            res.render('admin/contact/detail', {
                 currentPage: 'contacts',
                 layout: 'admin/layout',
                 contact

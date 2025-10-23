@@ -1,4 +1,4 @@
-const { Category, Product, Settings } = require('../models');
+const { Category, Product, Settings, sequelize } = require('../models');
 const { Op } = require('sequelize');
 
 const categoryController = {
@@ -70,6 +70,7 @@ const categoryController = {
                 distinct: true
             });
 
+            // ✅ FIX: MariaDB NULLS FIRST desteklemiyor, CASE WHEN kullanıyoruz
             const categories = await Category.findAll({
                 where: {
                     visible: 1,
@@ -79,15 +80,14 @@ const categoryController = {
                     model: Category,
                     as: 'children',
                     where: { visible: 1 },
-                    required: false
+                    required: false,
+                    order: [['order', 'ASC'], ['name', 'ASC']]
                 }],
                 order: [
-                    ['name', 'ASC'],
-                    [{ model: Category, as: 'children' }, 'name', 'ASC']
+                    ['order', 'ASC'],
+                    ['name', 'ASC']
                 ]
             });
-
-
 
             categories.forEach((cat, index) => {
                 console.log(`\n${index + 1}. ${cat.name}`);
@@ -107,7 +107,9 @@ const categoryController = {
 
             const totalPages = Math.ceil(count / limit);
 
-            res.render('products/index', {
+            res.render('pages/products/index', {
+                title: `${category.name} - ${settings.site_name || 'RSAKA'}`,
+                layout: 'pages/partials/layout',
                 pageTitle: category.name,
                 products,
                 categories,

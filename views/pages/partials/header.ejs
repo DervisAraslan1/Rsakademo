@@ -1,0 +1,17 @@
+<header class="header">
+  <div class="logo">
+    <a href="/">
+      <% if (settings?.site_logo) { %>
+      <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || siteName || 'RSAKA' %>">
+      <% } else { %>
+      <%= settings?.site_name || siteName || 'RSAKA' %>
+      <% } %>
+    </a>
+  </div>
+
+  <button class="menu-toggle" id="menuToggle">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</header>

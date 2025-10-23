@@ -206,6 +206,22 @@
             <i class="fas fa-info-circle"></i> Hakkımızda
           </h5>
 
+          <!-- ✅ BURAYI EKLEYİN -->
+          <div class="mb-3">
+            <label for="about_image" class="form-label" style="font-weight: 600; color: var(--walnut);">
+              Hakkımızda Görseli
+            </label>
+
+            <% if (settings.about_image) { %>
+            <div class="mb-3">
+              <img src="<%= settings.about_image %>" alt="About" style="max-width: 100%; max-height: 300px; border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px; object-fit: cover;">
+            </div>
+            <% } %>
+
+            <input type="file" class="form-control" id="about_image" name="about_image" accept="image/*" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <small class="text-muted">Hakkımızda sayfasının üst kısmında görünecek banner görseli (1920x600 önerilir)</small>
+          </div>
+
           <div class="mb-3">
             <label for="about_us" class="form-label" style="font-weight: 600; color: var(--walnut);">
               Hakkımızda Metni

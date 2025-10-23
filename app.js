@@ -36,8 +36,10 @@ app.set("layout", false);
 app.use((req, res, next) => {
     if (req.path.startsWith('/admin')) {
         res.locals.layout = 'admin/layout';
+    } else if (req.path === '/' || req.path.startsWith('/maintenance') || req.path.startsWith('/404') || req.path.startsWith('/error')) {
+        res.locals.layout = false; // Ana sayfa ve özel sayfalar layout kullanmaz
     } else {
-        res.locals.layout = false;
+        res.locals.layout = 'pages/partials/layout'; // Diğer sayfalar layout kullanır
     }
     next();
 });

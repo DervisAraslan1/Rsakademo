@@ -1,0 +1,50 @@
+<aside class="sidebar" id="sidebar">
+  <div class="menu-section">
+    <h3 class="menu-section-title">Kategoriler</h3>
+    <nav class="categories-nav">
+      <div class="category-group">
+        <div class="category-header">
+          <a href="/products" class="category-main <%= !currentCategory ? 'active' : '' %>">
+            Tüm Ürünler
+          </a>
+        </div>
+      </div>
+
+      <% if (categories && categories.length > 0) { %>
+      <% categories.forEach(category => { %>
+      <%
+        const hasChildren = category.children && category.children.length > 0;
+        let hasActiveChild = false;
+        if (hasChildren && currentCategory) {
+          hasActiveChild = category.children.some(child => child.slug === currentCategory);
+        }
+        const groupClasses = [];
+        if (hasChildren) groupClasses.push('has-children');
+        if (hasActiveChild) groupClasses.push('has-active-child');
+      %>
+
+      <div class="category-group <%= groupClasses.join(' ') %>">
+        <div class="category-header">
+          <a href="/categories/<%= category.slug %>" class="category-main <%= currentCategory === category.slug ? 'active' : '' %>">
+            <%= category.name %>
+          </a>
+          <% if (hasChildren) { %>
+          <span class="category-toggle <%= hasActiveChild ? 'expanded' : '' %>"></span>
+          <% } %>
+        </div>
+
+        <% if (hasChildren) { %>
+        <div class="category-children <%= hasActiveChild ? 'expanded' : '' %>">
+          <% category.children.forEach(child => { %>
+          <a href="/categories/<%= child.slug %>" class="category-child <%= currentCategory === child.slug ? 'active' : '' %>">
+            <%= child.name %>
+          </a>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+      <% }) %>
+      <% } %>
+    </nav>
+  </div>
+</aside>

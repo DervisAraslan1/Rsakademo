@@ -1,0 +1,839 @@
+<footer class="site-footer">
+  <div class="footer-curve"></div>
+
+  <div class="footer-content">
+    <div class="footer-nav">
+      <div class="footer-item">
+        <a href="/about">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>HAKKIMIZDA</span>
+        </a>
+      </div>
+
+      <div class="footer-item">
+        <a href="/references">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+          </svg>
+          <span>REFERANSLAR</span>
+        </a>
+      </div>
+
+      <div class="footer-item footer-logo-item">
+        <a href="/">
+          <% if (settings?.site_logo) { %>
+          <img src="<%= settings.site_logo %>" alt="<%= settings?.site_name || 'RSAKA' %>" class="footer-logo">
+          <% } else { %>
+          <div class="footer-logo-text"><%= settings?.site_name || 'RSAKA' %></div>
+          <% } %>
+        </a>
+      </div>
+
+      <div class="footer-item">
+        <% if (settings?.catalog_pdf) { %>
+        <a href="javascript:void(0)" class="open-catalog-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>E-KATALOG</span>
+        </a>
+        <% } else { %>
+        <a href="javascript:void(0)" onclick="alert('Katalog henüz yüklenmemiş');">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>E-KATALOG</span>
+        </a>
+        <% } %>
+      </div>
+
+      <div class="footer-item">
+        <a href="/contact">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>İLETİŞİM</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; <%= new Date().getFullYear() %> <%= settings?.site_name || 'RSAKA' %>. Tüm hakları saklıdır.</p>
+  </div>
+</footer>
+
+<!-- ✅ Global PDF Modal (Her sayfada) -->
+<% if (settings?.catalog_pdf) { %>
+<div class="pdf-modal" id="globalPdfModal">
+  <div class="pdf-modal-content">
+    <div class="pdf-modal-header">
+      <h2>E-Katalog</h2>
+      <div class="pdf-controls">
+        <button class="pdf-btn" id="globalPrevPage">◀ Önceki</button>
+        <span class="pdf-page-info">
+          <span id="globalPageNum">1</span> / <span id="globalPageCount">0</span>
+        </span>
+        <button class="pdf-btn" id="globalNextPage">Sonraki ▶</button>
+      </div>
+      <button class="pdf-modal-close" id="globalClosePdfModal">&times;</button>
+    </div>
+    <div class="pdf-modal-body">
+      <div class="pdf-loading" id="globalPdfLoading">
+        <div class="pdf-loading-spinner"></div>
+        <p>Katalog yükleniyor...</p>
+      </div>
+      <div class="pdf-canvas-container">
+        <canvas id="globalPdfCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<style>
+  .site-footer {
+    background: #000000;
+    color: #ffffff;
+    margin-top: 100px;
+    position: relative;
+    padding-top: 0;
+  }
+
+  .footer-curve {
+    position: absolute;
+    top: -80px;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: #000000;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+
+  .footer-content {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 60px 24px 40px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .footer-item {
+    flex: 1;
+    text-align: center;
+  }
+
+  .footer-item a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #999;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    padding: 20px 10px;
+    border-radius: 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .footer-item a:hover,
+  .footer-item a:active {
+    color: var(--accent-color);
+    background: rgba(200, 183, 156, 0.05);
+    transform: translateY(-2px);
+  }
+
+  .footer-item svg {
+    width: 32px;
+    height: 32px;
+    stroke: currentColor;
+    flex-shrink: 0;
+  }
+
+  .footer-item span {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .footer-logo-item {
+    flex: 1.2;
+  }
+
+  .footer-logo-item a {
+    padding: 10px;
+  }
+
+  .footer-logo-item a:hover,
+  .footer-logo-item a:active {
+    transform: scale(1.05);
+    background: transparent;
+  }
+
+  .footer-logo {
+    max-width: 180px;
+    height: auto;
+    opacity: 0.9;
+  }
+
+  .footer-logo-text {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent-color);
+    letter-spacing: 2px;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 24px;
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  .footer-bottom p {
+    color: #666;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* ✅ PDF Modal Stilleri */
+  .pdf-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    /* ✅ */
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 99999;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .pdf-modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .pdf-modal-content {
+    width: 90%;
+    height: 90vh;
+    /* ✅ */
+    max-width: 1400px;
+    background: #525659;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(50px);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .pdf-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background: #2c2c2c;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .pdf-modal-header h2 {
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .pdf-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .pdf-page-info {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .pdf-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+  }
+
+  .pdf-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .pdf-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .pdf-modal-close {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .pdf-modal-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(90deg);
+  }
+
+  .pdf-modal-body {
+    flex: 1;
+    position: relative;
+    overflow: auto;
+    min-height: 0;
+    background: #525659;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .pdf-canvas-container {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pdf-canvas-container canvas {
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    background: white;
+  }
+
+  .pdf-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #fff;
+    z-index: 1;
+  }
+
+  .pdf-loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.2);
+    border-top: 4px solid #c8b79c;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Tablet Görünümü */
+  @media (max-width: 1024px) {
+    .footer-nav {
+      gap: 24px;
+    }
+
+    .footer-item span {
+      font-size: 12px;
+    }
+
+    .footer-logo {
+      max-width: 150px;
+    }
+  }
+
+  /* Mobil - Nav Bar Tarzı */
+  @media (max-width: 768px) {
+    .site-footer {
+      margin-top: 60px;
+    }
+
+    .footer-curve {
+      top: -40px;
+      height: 40px;
+    }
+
+    .footer-content {
+      padding: 30px 12px 20px;
+    }
+
+    .footer-nav {
+      gap: 0;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px 4px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .footer-item {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .footer-item a {
+      padding: 12px 6px;
+      gap: 6px;
+    }
+
+    .footer-item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .footer-item span {
+      font-size: 9px;
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+      word-break: keep-all;
+    }
+
+    .footer-logo {
+      max-width: 100px;
+    }
+
+    .footer-logo-text {
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .footer-bottom {
+      margin-top: 20px;
+      padding: 16px 12px;
+    }
+
+    .footer-bottom p {
+      font-size: 11px;
+    }
+
+    /* MOBİL PDF MODAL */
+    .pdf-modal-content {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 0;
+      animation: none;
+    }
+
+    .pdf-modal-header {
+      padding: 15px 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pdf-modal-header h2 {
+      font-size: 14px;
+      letter-spacing: 1.5px;
+      flex: 1 1 100%;
+    }
+
+    .pdf-controls {
+      flex: 1;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .pdf-btn {
+      padding: 6px 12px;
+      font-size: 11px;
+    }
+
+    .pdf-page-info {
+      font-size: 12px;
+    }
+
+    .pdf-modal-close {
+      width: 36px;
+      height: 36px;
+      font-size: 20px;
+    }
+
+    .pdf-modal-body {
+      padding: 10px;
+    }
+
+    .pdf-loading {
+      padding: 0 20px;
+    }
+
+    .pdf-loading-spinner {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 15px;
+    }
+
+    .pdf-loading p {
+      font-size: 14px;
+    }
+  }
+
+  /* Küçük Mobil */
+  @media (max-width: 480px) {
+    .site-footer {
+      margin-top: 40px;
+    }
+
+    .footer-curve {
+      top: -29px;
+      height: 30px;
+    }
+
+    .footer-content {
+      padding: 24px 8px 16px;
+    }
+
+    .footer-nav {
+      padding: 10px 2px;
+      gap: 0;
+      border-radius: 12px;
+    }
+
+    .footer-item a {
+      padding: 10px 3px;
+      gap: 4px;
+      border-radius: 8px;
+    }
+
+    .footer-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .footer-item span {
+      font-size: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .footer-logo {
+      max-width: 80px;
+    }
+
+    .footer-logo-text {
+      font-size: 16px;
+    }
+
+    .footer-bottom {
+      margin-top: 16px;
+      padding: 12px 8px;
+    }
+
+    .footer-bottom p {
+      font-size: 10px;
+    }
+
+    .pdf-modal-header {
+      padding: 12px 15px;
+    }
+
+    .pdf-modal-header h2 {
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .pdf-modal-close {
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+    }
+
+    .pdf-btn {
+      padding: 5px 10px;
+      font-size: 10px;
+    }
+  }
+
+  /* Çok Küçük Ekranlar */
+  @media (max-width: 375px) {
+    .footer-item span {
+      font-size: 7px;
+      letter-spacing: 0.1px;
+    }
+
+    .footer-item svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .footer-logo {
+      max-width: 70px;
+    }
+
+    .footer-logo-text {
+      font-size: 14px;
+    }
+  }
+
+  /* Landscape Mod */
+  @media (max-width: 968px) and (orientation: landscape) {
+    .footer-content {
+      padding: 20px 12px;
+    }
+
+    .footer-nav {
+      padding: 10px 8px;
+    }
+
+    .footer-item a {
+      flex-direction: row;
+      gap: 6px;
+      padding: 8px 10px;
+    }
+
+    .footer-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .footer-item span {
+      font-size: 10px;
+    }
+
+    .footer-logo-item a {
+      flex-direction: column;
+    }
+
+    .footer-bottom {
+      margin-top: 12px;
+      padding: 12px;
+    }
+  }
+
+  /* Touch Device */
+  @media (hover: none) and (pointer: coarse) {
+    .footer-item a {
+      padding: 14px 8px;
+      min-height: 44px;
+    }
+
+    .footer-item a:active {
+      transform: scale(0.95);
+    }
+  }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  // PDF.js worker
+  if (typeof pdfjsLib !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const catalogButtons = document.querySelectorAll('.open-catalog-btn');
+    const pdfModal = document.getElementById('globalPdfModal');
+
+    if (!pdfModal || catalogButtons.length === 0) return;
+
+    const closePdfModal = document.getElementById('globalClosePdfModal');
+    const pdfCanvas = document.getElementById('globalPdfCanvas');
+    const pdfLoading = document.getElementById('globalPdfLoading');
+    const prevPageBtn = document.getElementById('globalPrevPage');
+    const nextPageBtn = document.getElementById('globalNextPage');
+    const pageNumSpan = document.getElementById('globalPageNum');
+    const pageCountSpan = document.getElementById('globalPageCount');
+    const catalogUrl = '<%= settings?.catalog_pdf || "" %>';
+
+    let pdfDoc = null;
+    let pageNum = 1;
+    let pageRendering = false;
+    let pageNumPending = null;
+    const scale = window.innerWidth <= 768 ? 1.0 : 1.5;
+
+    function renderPage(num) {
+      pageRendering = true;
+
+      pdfDoc.getPage(num).then(function(page) {
+        const viewport = page.getViewport({
+          scale: scale
+        });
+        const context = pdfCanvas.getContext('2d');
+
+        pdfCanvas.height = viewport.height;
+        pdfCanvas.width = viewport.width;
+
+        const renderContext = {
+          canvasContext: context,
+          viewport: viewport
+        };
+
+        page.render(renderContext).promise.then(function() {
+          pageRendering = false;
+          if (pageNumPending !== null) {
+            renderPage(pageNumPending);
+            pageNumPending = null;
+          }
+        });
+      });
+
+      pageNumSpan.textContent = num;
+    }
+
+    function queueRenderPage(num) {
+      if (pageRendering) {
+        pageNumPending = num;
+      } else {
+        renderPage(num);
+      }
+    }
+
+    function onPrevPage() {
+      if (pageNum <= 1) return;
+      pageNum--;
+      queueRenderPage(pageNum);
+      updateButtons();
+    }
+
+    function onNextPage() {
+      if (pageNum >= pdfDoc.numPages) return;
+      pageNum++;
+      queueRenderPage(pageNum);
+      updateButtons();
+    }
+
+    function updateButtons() {
+      prevPageBtn.disabled = pageNum <= 1;
+      nextPageBtn.disabled = pageNum >= pdfDoc.numPages;
+    }
+
+    function closeModal() {
+      pdfModal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // Tüm katalog butonlarına event ekle
+    catalogButtons.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        // ✅ ÖNCE sayfayı en üste scroll et
+        window.scrollTo({
+          top: 0,
+          behavior: 'instant' // smooth yerine instant - hızlı
+        });
+
+        // Sonra modal'ı aç
+        pdfModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        pdfLoading.style.display = 'block';
+
+        if (pdfDoc) {
+          pdfLoading.style.display = 'none';
+          return;
+        }
+
+        pdfjsLib.getDocument(catalogUrl).promise.then(function(pdfDoc_) {
+          pdfDoc = pdfDoc_;
+          pageCountSpan.textContent = pdfDoc.numPages;
+          renderPage(pageNum);
+          updateButtons();
+          pdfLoading.style.display = 'none';
+        }).catch(function(error) {
+          console.error('PDF yükleme hatası:', error);
+          pdfLoading.innerHTML = '<p style="color: #ff6b6b;">PDF yüklenemedi.</p>';
+        });
+      });
+    });
+
+    prevPageBtn.addEventListener('click', onPrevPage);
+    nextPageBtn.addEventListener('click', onNextPage);
+    closePdfModal.addEventListener('click', closeModal);
+
+    pdfModal.addEventListener('click', function(e) {
+      if (e.target === pdfModal) closeModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (!pdfModal.classList.contains('active')) return;
+
+      if (e.key === 'Escape') {
+        closeModal();
+      } else if (e.key === 'ArrowLeft') {
+        onPrevPage();
+      } else if (e.key === 'ArrowRight') {
+        onNextPage();
+      }
+    });
+
+    // Touch swipe
+    let touchStartX = 0;
+    pdfCanvas.addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    });
+
+    pdfCanvas.addEventListener('touchend', function(e) {
+      const touchEndX = e.changedTouches[0].screenX;
+      if (touchEndX < touchStartX - 50) onNextPage();
+      if (touchEndX > touchStartX + 50) onPrevPage();
+    });
+  });
+</script>

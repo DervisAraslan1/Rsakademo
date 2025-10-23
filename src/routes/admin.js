@@ -7,7 +7,8 @@ const adminCategoryController = require('../controllers/admin/categoryController
 const adminSliderController = require('../controllers/admin/sliderController');
 const adminSettingsController = require('../controllers/admin/settingsController');
 const adminLogsController = require('../controllers/admin/logsController');
-const { adminAuth, superAdminAuth } = require('../middleware/adminAuth'); // ✅ superAdminAuth ekle
+const adminBlogController = require('../controllers/admin/blogController');
+const { adminAuth, superAdminAuth } = require('../middleware/adminAuth');
 const { uploadMiddleware } = require('../middleware/upload');
 const loadAdminSettings = require('../middleware/adminSettings');
 const passAdminToLayout = require('../middleware/passAdminToLayout');
@@ -50,6 +51,7 @@ router.get('/categories/:id/delete', adminCategoryController.deleteForm);
 router.post('/categories/:id/delete', adminCategoryController.destroy);
 router.post('/categories/:id/set-parent', adminCategoryController.setParent);
 router.post('/categories/:id/restore', superAdminAuth, adminCategoryController.restore);
+router.post('/categories/update-order', adminAuth, adminCategoryController.updateOrder);
 
 // Slider Management
 router.get('/sliders', adminSliderController.index);
@@ -67,6 +69,7 @@ router.post('/settings', uploadMiddleware.fields([
     { name: 'site_favicon', maxCount: 1 },
     { name: 'default_product_image', maxCount: 1 },
     { name: 'home_background', maxCount: 1 },
+    { name: 'about_image', maxCount: 1 },
     { name: 'catalog_pdf', maxCount: 1 }
 ]), adminSettingsController.update);
 
@@ -89,5 +92,14 @@ router.get('/references/:id/edit', adminReferenceController.edit);
 router.post('/references/:id/update', uploadMiddleware.single('image'), adminReferenceController.update);
 router.post('/references/:id/delete', adminReferenceController.destroy);
 router.post('/references/:id/restore', superAdminAuth, adminReferenceController.restore);
+
+// Blog Management
+router.get('/blogs', adminBlogController.index);
+router.get('/blogs/create', adminBlogController.create);
+router.post('/blogs', uploadMiddleware.single('image'), adminBlogController.store);
+router.get('/blogs/:id/edit', adminBlogController.edit);
+router.post('/blogs/:id/update', uploadMiddleware.single('image'), adminBlogController.update);
+router.post('/blogs/:id/delete', adminBlogController.destroy);
+router.post('/blogs/:id/restore', superAdminAuth, adminBlogController.restore);
 
 module.exports = router;

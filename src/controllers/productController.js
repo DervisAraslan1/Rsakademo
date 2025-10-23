@@ -88,8 +88,9 @@ const productController = {
 
             const totalPages = Math.ceil(count / limit);
 
-            res.render('products/index', {
+            res.render('pages/products/index', {
                 pageTitle: 'Tüm Ürünler',
+                layout: 'pages/partials/layout',
                 products,
                 categories: categories,
                 settings,
@@ -285,7 +286,7 @@ const productController = {
 
             const totalPages = Math.ceil(count / limit);
 
-            res.render('products/index', {
+            res.render('pages/products/index', {
                 pageTitle: category.name,
                 products,
                 categories: allCategories,
@@ -595,10 +596,20 @@ const productController = {
                 });
             }
 
-            res.render('products/product-detail', {
+            // ✅ Ürünün kategorisini belirle (sidebar'da active olması için)
+            let currentCategory = null;
+            if (product.categories && product.categories.length > 0) {
+                // İlk kategorinin slug'ını al
+                currentCategory = product.categories[0].slug;
+            }
+
+            res.render('pages/products/product-detail', {
+                layout: 'pages/partials/layout',
+                pageTitle: product.name,  // ✅ Eklendi
                 product,
-                categories,        // ✅ Eklendi
-                settings,          // ✅ Eklendi
+                categories,
+                settings,
+                currentCategory,  // ✅ Eklendi - sidebar için gerekli
                 relatedProducts
             });
 
