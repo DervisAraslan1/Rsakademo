@@ -1,6 +1,4 @@
 <footer class="site-footer">
-  <div class="footer-curve"></div>
-
   <div class="footer-content">
     <div class="footer-nav">
       <div class="footer-item">
@@ -67,7 +65,7 @@
   </div>
 
   <div class="footer-bottom">
-    <p>&copy; <%= new Date().getFullYear() %> <%= settings?.site_name || 'RSAKA' %>. Tüm hakları saklıdır.</p>
+    <p>&copy; <%= new Date().getFullYear() %> <%= settings?.site_name || 'RSAKA' %>. Tüm hakları saklıdır. | Created by Advision Agency</p>
   </div>
 </footer>
 
@@ -105,17 +103,7 @@
     color: #ffffff;
     margin-top: 100px;
     position: relative;
-    padding-top: 0;
-  }
-
-  .footer-curve {
-    position: absolute;
-    top: -80px;
-    left: 0;
-    right: 0;
-    height: 80px;
-    background: #000000;
-    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    padding-top: 60px;
   }
 
   .footer-content {
@@ -541,11 +529,6 @@
   @media (max-width: 480px) {
     .site-footer {
       margin-top: 40px;
-    }
-
-    .footer-curve {
-      top: -29px;
-      height: 30px;
     }
 
     .footer-content {
