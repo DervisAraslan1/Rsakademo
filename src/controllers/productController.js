@@ -146,7 +146,7 @@ const productController = {
                     where: { visible: 1 },
                     required: false
                 }],
-                limit,
+                //limit,
                 offset,
                 order,
                 distinct: true
