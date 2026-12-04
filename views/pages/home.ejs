@@ -1032,15 +1032,25 @@
       let pageNum = 1;
       let pageRendering = false;
       let pageNumPending = null;
-      const scale = window.innerWidth <= 768 ? 1.0 : 1.5;
+      // Sayfayı pencereye tam sığdır (A4 dahil her boyut); keskinlik için ekran yoğunluğunda çiz
+      function sayfaSigdir(page, canvas) {
+        const base = page.getViewport({ scale: 1 });
+        const box = canvas.closest('.pdf-modal-body') || canvas.parentElement;
+        const cs = getComputedStyle(box);
+        const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const fit = (w > 0 && h > 0) ? Math.min(w / base.width, h / base.height) : 1;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.style.width = Math.floor(base.width * fit) + 'px';
+        canvas.style.height = Math.floor(base.height * fit) + 'px';
+        return page.getViewport({ scale: fit * dpr });
+      }
 
       function renderPage(num) {
         pageRendering = true;
 
         pdfDoc.getPage(num).then(function(page) {
-          const viewport = page.getViewport({
-            scale: scale
-          });
+          const viewport = sayfaSigdir(page, pdfCanvas);
           const canvas = pdfCanvas;
           const context = canvas.getContext('2d');
 
@@ -1066,7 +1076,15 @@
         pageNumSpan.textContent = num;
       }
 
-      function queueRenderPage(num) {
+      let sigdirZaman = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(sigdirZaman);
+      sigdirZaman = setTimeout(function () {
+        if (pdfDoc && pdfModal.classList.contains('active')) queueRenderPage(pageNum);
+      }, 200);
+    });
+
+    function queueRenderPage(num) {
         if (pageRendering) {
           pageNumPending = num;
         } else {
