@@ -698,8 +698,27 @@
 
       <!-- İçerik -->
       <div class="about-content-wrapper">
-        <div class="about-content">
-          <%- content %>
+        <div class="about-content" style="white-space: normal;">
+          <%
+            // Panelden düz metin girilir: boş satırla ayrılan her blok bir bölüm;
+            // bloğun ilk satırı kısaysa ve noktayla bitmiyorsa başlık sayılır.
+            const raw = String(content || '');
+            const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const isHtml = /<(p|h[1-6]|ul|ol|div|br)\b/i.test(raw);
+          %>
+          <% if (isHtml) { %>
+            <%- raw %>
+          <% } else { %>
+            <% raw.trim().split(/\r?\n\s*\r?\n/).forEach((block, i) => {
+                 const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                 if (!lines.length) return;
+                 let head = null;
+                 if (lines.length > 1 && lines[0].length <= 60 && !/[.!?:;,]$/.test(lines[0])) head = lines.shift();
+            %>
+              <% if (head) { %><<%= i === 0 ? 'h2' : 'h3' %>><%= head %></<%= i === 0 ? 'h2' : 'h3' %>><% } %>
+              <p><%- lines.map(esc).join('<br>') %></p>
+            <% }) %>
+          <% } %>
         </div>
       </div>
     </div>

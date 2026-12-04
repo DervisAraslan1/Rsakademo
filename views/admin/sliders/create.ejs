@@ -12,7 +12,7 @@
 <form action="/admin/sliders" method="POST" enctype="multipart/form-data">
     <div class="row">
         <div class="col-lg-8">
-            <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+            <div class="card mb-4" style="border: 2px solid rgba(138, 109, 59, 0.1); border-radius: 10px;">
                 <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
                     <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
                         <i class="fas fa-info-circle"></i> Slider Bilgileri
@@ -23,7 +23,7 @@
                             Başlık <span style="color: red;">*</span>
                         </label>
                         <input type="text" class="form-control" id="title" name="title" required
-                            style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;"
+                            style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;"
                             placeholder="Örn: Yeni Koleksiyon">
                     </div>
 
@@ -32,7 +32,7 @@
                             Alt Başlık
                         </label>
                         <textarea class="form-control" id="subtitle" name="subtitle" rows="3"
-                            style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;"
+                            style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;"
                             placeholder="Kısa açıklama veya slogan..."></textarea>
                     </div>
 
@@ -42,7 +42,7 @@
                                 Buton Metni
                             </label>
                             <input type="text" class="form-control" id="button_text" name="button_text"
-                                style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;"
+                                style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;"
                                 placeholder="Örn: İncele">
                         </div>
 
@@ -51,7 +51,7 @@
                                 Buton Linki
                             </label>
                             <input type="text" class="form-control" id="button_link" name="button_link"
-                                style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;"
+                                style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;"
                                 placeholder="/urunler/kategori">
                         </div>
                     </div>
@@ -61,13 +61,13 @@
                             Sıralama <span style="color: red;">*</span>
                         </label>
                         <input type="number" class="form-control" id="order" name="order" value="<%= nextOrder %>"
-                            required min="1" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+                            required min="1" style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;">
                         <small class="text-muted">Küçük sayı önce gösterilir</small>
                     </div>
                 </div>
             </div>
 
-            <div class="card" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+            <div class="card" style="border: 2px solid rgba(138, 109, 59, 0.1); border-radius: 10px;">
                 <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
                     <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
                         <i class="fas fa-image"></i> Slider Görseli
@@ -78,20 +78,20 @@
                             Görsel <span style="color: red;">*</span>
                         </label>
                         <input type="file" class="form-control" id="image" name="image" accept="image/*" required
-                            style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+                            style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;">
                         <small class="text-muted">Önerilen boyut: 1920x800 piksel. JPG, PNG veya WebP.</small>
                     </div>
 
                     <div id="imagePreview" style="display: none; margin-top: 15px;">
                         <img id="preview" src="" alt="Preview"
-                            style="max-width: 100%; border-radius: 8px; border: 2px solid rgba(139, 69, 19, 0.2);">
+                            style="max-width: 100%; border-radius: 8px; border: 2px solid rgba(138, 109, 59, 0.2);">
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-4">
-            <div class="card" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+            <div class="card" style="border: 2px solid rgba(138, 109, 59, 0.1); border-radius: 10px;">
                 <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
                     <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
                         <i class="fas fa-lightbulb"></i> İpuçları

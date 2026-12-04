@@ -5,7 +5,7 @@
   </h2>
   <div style="display: flex; gap: 10px;">
     <% if (admin && admin.role === 'super_admin') { %>
-    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(139, 69, 19, 0.1); padding: 12px 20px; border-radius: 10px;">
+    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(138, 109, 59, 0.1); padding: 12px 20px; border-radius: 10px;">
       <input class="form-check-input" type="checkbox" id="showDeletedToggle" style="margin-left: -0.3em; cursor: pointer; width: 50px; height: 25px;" <%= showDeleted ? 'checked' : '' %> onchange="window.location.href='/admin/references?showDeleted=' + (this.checked ? '1' : '0')">
       <label class="form-check-label" for="showDeletedToggle" style="cursor: pointer; font-weight: 600; color: var(--walnut);">
         <i class="fas fa-trash-restore"></i> Silinen Referansları Göster
@@ -35,7 +35,7 @@
     </thead>
     <tbody>
       <% references.forEach(ref => { %>
-      <tr <%= ref.visible === false || ref.visible === 0 ? 'style="opacity: 0.6; background: rgba(192,64,0,0.05);"' : '' %>>
+      <tr <%= ref.visible === false || ref.visible === 0 ? 'style="opacity: 0.6; background: rgba(184,149,79,0.05);"' : '' %>>
         <td class="text-center">
           <span class="badge" style="background: var(--oak-brown); color: white; font-size: 14px; padding: 8px 12px;">
             <%= ref.order %>
@@ -43,9 +43,9 @@
         </td>
         <td>
           <% if (ref.image) { %>
-          <img src="<%= ref.image %>" alt="<%= ref.name %>" class="product-thumb" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(139, 69, 19, 0.2);">
+          <img src="<%= ref.image %>" alt="<%= ref.name %>" class="product-thumb" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(138, 109, 59, 0.2);">
           <% } else { %>
-          <div style="width: 80px; height: 80px; background: rgba(139, 69, 19, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+          <div style="width: 80px; height: 80px; background: rgba(138, 109, 59, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
             <i class="fas fa-image" style="color: var(--walnut); font-size: 24px; opacity: 0.3;"></i>
           </div>
           <% } %>

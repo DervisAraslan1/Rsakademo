@@ -6,7 +6,7 @@
   <div style="display: flex; gap: 10px;">
     <!-- Süper Admin için Silinen Kategoriler Switch -->
     <% if (admin && admin.role === 'super_admin') { %>
-    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(139, 69, 19, 0.1); padding: 12px 20px; border-radius: 10px;">
+    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(138, 109, 59, 0.1); padding: 12px 20px; border-radius: 10px;">
       <input class="form-check-input" type="checkbox" id="showDeletedToggle" style="margin-left: -0.3em; cursor: pointer; width: 50px; height: 25px;" <%= showDeleted ? 'checked' : '' %> onchange="window.location.href='/admin/categories?showDeleted=' + (this.checked ? '1' : '0')">
       <label class="form-check-label" for="showDeletedToggle" style="cursor: pointer; font-weight: 600; color: var(--walnut); user-select: none;">
         <i class="fas fa-trash-restore"></i> Silinen Kategorileri Göster
@@ -54,7 +54,7 @@
         // Ana kategorileri ve alt kategorilerini render et
         mainCategories.forEach(category => {
       %>
-      <tr class="category-row <%= category.visible === 0 ? 'deleted' : '' %>" data-id="<%= category.id %>" data-parent="<%= category.parent_id || '' %>" <%= category.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
+      <tr class="category-row <%= category.visible === 0 ? 'deleted' : '' %>" data-id="<%= category.id %>" data-parent="<%= category.parent_id || '' %>" <%= category.visible === 0 ? 'style="opacity: 0.6; background: rgba(184, 149, 79, 0.05);"' : '' %>>
         <td class="drag-handle" style="cursor: grab; text-align: center;">
           <i class="fas fa-grip-vertical" style="color: var(--oak-brown);"></i>
         </td>
@@ -118,7 +118,7 @@
         if (subCategories[category.id]) {
           subCategories[category.id].forEach(subCat => {
       %>
-      <tr class="category-row sub-category <%= subCat.visible === 0 ? 'deleted' : '' %>" data-id="<%= subCat.id %>" data-parent="<%= subCat.parent_id %>" <%= subCat.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
+      <tr class="category-row sub-category <%= subCat.visible === 0 ? 'deleted' : '' %>" data-id="<%= subCat.id %>" data-parent="<%= subCat.parent_id %>" <%= subCat.visible === 0 ? 'style="opacity: 0.6; background: rgba(184, 149, 79, 0.05);"' : '' %>>
         <td class="drag-handle" style="cursor: grab; text-align: center; padding-left: 30px;">
           <i class="fas fa-grip-vertical" style="color: var(--cedar);"></i>
         </td>
@@ -226,7 +226,7 @@
       <span id="categoryName"></span> için üst kategori seçin:
     </p>
 
-    <select class="form-select" name="parent_id" id="parentSelect" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px; margin-bottom: 15px; padding: 10px; font-size: 14px;">
+    <select class="form-select" name="parent_id" id="parentSelect" style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px; margin-bottom: 15px; padding: 10px; font-size: 14px;">
       <option value="">Ana Kategori (Üst Yok)</option>
     </select>
 
@@ -256,7 +256,7 @@
 
   .sortable-ghost {
     opacity: 0.4;
-    background: rgba(139, 69, 19, 0.1);
+    background: rgba(138, 109, 59, 0.1);
   }
 
   .sortable-drag {

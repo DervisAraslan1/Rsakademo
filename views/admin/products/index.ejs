@@ -1,13 +1,13 @@
 <!-- admin/products/index.ejs -->
 <div class="content-header">
   <h2 class="content-title">
-    <i class="fas fa-couch"></i>
+    <i class="fas fa-chair"></i>
     Ürün Yönetimi
   </h2>
   <div style="display: flex; gap: 10px;">
     <!-- ✅ Süper Admin için Silinen Ürünler Switch -->
     <% if (admin && admin.role === 'super_admin') { %>
-    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(139, 69, 19, 0.1); padding: 12px 20px; border-radius: 10px;">
+    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(138, 109, 59, 0.1); padding: 12px 20px; border-radius: 10px;">
       <input class="form-check-input" type="checkbox" id="showDeletedToggle" style="margin-left: -0.3em; cursor: pointer; width: 50px; height: 25px;" <%= showDeleted ? 'checked' : '' %> onchange="window.location.href='/admin/products?showDeleted=' + (this.checked ? '1' : '0')">
       <label class="form-check-label" for="showDeletedToggle" style="cursor: pointer; font-weight: 600; color: var(--walnut); user-select: none;">
         <i class="fas fa-trash-restore"></i> Silinen Ürünleri Göster
@@ -38,7 +38,7 @@
     </thead>
     <tbody>
       <% products.forEach(product => { %>
-      <tr <%= product.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
+      <tr <%= product.visible === 0 ? 'style="opacity: 0.6; background: rgba(184, 149, 79, 0.05);"' : '' %>>
         <td>
           <% let productImage = 'https://via.placeholder.com/60x60/8B4513/FFFFFF?text=?';
              if (product.images && product.images.length > 0) {
@@ -59,7 +59,7 @@
         <td>
           <% if (product.categories && product.categories.length > 0) { %>
           <% product.categories.forEach(category => { %>
-          <span class="category-badge" style="background-color: <%= category.color || '#8B4513' %>;">
+          <span class="category-badge" style="background-color: <%= category.color || '#8A6D3B' %>;">
             <%= category.name %>
           </span>
           <% }) %>

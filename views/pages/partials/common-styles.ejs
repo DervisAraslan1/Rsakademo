@@ -58,6 +58,9 @@ body.ready {
     padding: 0 24px;
 }
 
+/* 100vw kaydırma çubuğunu da saydığı için sayfa yana taşıyordu */
+html, body { overflow-x: clip; }
+
 /* Header - TAM GENİŞLİKTE */
 .header {
     display: flex;
@@ -87,7 +90,7 @@ body.ready {
 }
 
 .logo img {
-    max-height: 48px;
+    max-height: 56px;
     width: auto;
     object-fit: contain;
 }

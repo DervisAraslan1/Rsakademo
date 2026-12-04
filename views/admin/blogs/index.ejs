@@ -6,7 +6,7 @@
   <div style="display: flex; gap: 10px;">
     <!-- Süper Admin için Silinen Bloglar Switch -->
     <% if (admin && admin.role === 'super_admin') { %>
-    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(139, 69, 19, 0.1); padding: 12px 20px; border-radius: 10px;">
+    <div class="form-check form-switch" style="display: flex; align-items: center; gap: 10px; background: rgba(138, 109, 59, 0.1); padding: 12px 20px; border-radius: 10px;">
       <input class="form-check-input" type="checkbox" id="showDeletedToggle" style="margin-left: -0.3em; cursor: pointer; width: 50px; height: 25px;" <%= showDeleted ? 'checked' : '' %> onchange="window.location.href='/admin/blogs?showDeleted=' + (this.checked ? '1' : '0')">
       <label class="form-check-label" for="showDeletedToggle" style="cursor: pointer; font-weight: 600; color: var(--walnut); user-select: none;">
         <i class="fas fa-trash-restore"></i> Silinen Blogları Göster
@@ -37,12 +37,12 @@
     </thead>
     <tbody>
       <% blogs.forEach(blog => { %>
-      <tr <%= blog.visible === 0 ? 'style="opacity: 0.6; background: rgba(192, 64, 0, 0.05);"' : '' %>>
+      <tr <%= blog.visible === 0 ? 'style="opacity: 0.6; background: rgba(184, 149, 79, 0.05);"' : '' %>>
         <td>
           <% if (blog.image) { %>
           <img src="<%= blog.image %>" alt="<%= blog.title %>" class="product-thumb">
           <% } else { %>
-          <div style="width: 60px; height: 60px; background: rgba(139, 69, 19, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+          <div style="width: 60px; height: 60px; background: rgba(138, 109, 59, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
             <i class="fas fa-image" style="color: var(--oak-brown); font-size: 24px;"></i>
           </div>
           <% } %>

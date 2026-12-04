@@ -13,7 +13,7 @@
   <div class="row">
     <div class="col-lg-8">
       <!-- Referans Bilgileri -->
-      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+      <div class="card mb-4" style="border: 2px solid rgba(138, 109, 59, 0.1); border-radius: 10px;">
         <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
           <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
             <i class="fas fa-info-circle"></i> Referans Bilgileri
@@ -23,21 +23,21 @@
             <label for="name" class="form-label" style="font-weight: 600; color: var(--walnut);">
               Referans Adı <span style="color: red;">*</span>
             </label>
-            <input type="text" class="form-control" id="name" name="name" required value="<%= reference.name %>" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <input type="text" class="form-control" id="name" name="name" required value="<%= reference.name %>" style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;">
           </div>
 
           <div class="mb-3">
             <label for="order" class="form-label" style="font-weight: 600; color: var(--walnut);">
               Sıra Numarası
             </label>
-            <input type="number" class="form-control" id="order" name="order" value="<%= reference.order %>" placeholder="Örn: 1" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <input type="number" class="form-control" id="order" name="order" value="<%= reference.order %>" placeholder="Örn: 1" style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;">
             <small class="text-muted">Küçük numara önce gösterilir</small>
           </div>
         </div>
       </div>
 
       <!-- Referans Görseli -->
-      <div class="card" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+      <div class="card" style="border: 2px solid rgba(138, 109, 59, 0.1); border-radius: 10px;">
         <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
           <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
             <i class="fas fa-image"></i> Referans Görseli
@@ -50,7 +50,7 @@
               <i class="fas fa-info-circle"></i> Mevcut Görsel
             </p>
             <div style="position: relative; display: inline-block;">
-              <img src="<%= reference.image %>" alt="<%= reference.name %>" class="img-fluid" style="max-width: 300px; border-radius: 8px; border: 2px solid rgba(139, 69, 19, 0.2);">
+              <img src="<%= reference.image %>" alt="<%= reference.name %>" class="img-fluid" style="max-width: 300px; border-radius: 8px; border: 2px solid rgba(138, 109, 59, 0.2);">
               <span style="position: absolute; top: 10px; left: 10px; background: var(--oak-brown); color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;">
                 <i class="fas fa-check-circle"></i> MEVCUT
               </span>
@@ -65,7 +65,7 @@
             <label for="image" class="form-label" style="font-weight: 600; color: var(--walnut);">
               <%= reference.image ? 'Yeni Görsel Yükle (isteğe bağlı)' : 'Görsel Yükle' %>
             </label>
-            <input type="file" class="form-control" id="image" name="image" accept="image/*" style="border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;">
+            <input type="file" class="form-control" id="image" name="image" accept="image/*" style="border: 2px solid rgba(138, 109, 59, 0.2); border-radius: 8px;">
             <small class="text-muted">
               <% if (reference.image) { %>
               Yeni görsel yüklerseniz mevcut görsel değiştirilecektir.
@@ -79,7 +79,7 @@
 
     <div class="col-lg-4">
       <!-- Referans Durumu -->
-      <div class="card mb-4" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+      <div class="card mb-4" style="border: 2px solid rgba(138, 109, 59, 0.1); border-radius: 10px;">
         <div class="card-body" style="background: rgba(247, 243, 233, 0.5);">
           <h5 class="card-title" style="color: var(--oak-brown); margin-bottom: 20px;">
             <i class="fas fa-toggle-on"></i> Referans Durumu

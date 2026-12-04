@@ -14,23 +14,23 @@
   <style>
     :root {
       /* Mobilya Renk Paleti */
-      --oak-brown: #8B4513;
+      --oak-brown: #8A6D3B;
       /* Meşe kahve */
       --warm-cream: #F5F5DC;
       /* Sıcak krem */
-      --mahogany: #C04000;
+      --mahogany: #B8954F;
       /* Maun */
-      --walnut: #6F4E37;
+      --walnut: #4A4036;
       /* Ceviz */
       --beige: #F7F3E9;
       /* Açık bej */
-      --cedar: #D2691E;
+      --cedar: #C9A96E;
       /* Sedir */
       --pine-green: #355E3B;
       /* Çam yeşili */
       --champagne: #F7E7CE;
       /* Şampanya */
-      --espresso: #362D1D;
+      --espresso: #1F1B16;
       /* Espresso */
       --ivory: #FFFFF0;
       /* Fildişi */
@@ -54,8 +54,8 @@
       right: 0;
       bottom: 0;
       background-image:
-        radial-gradient(circle at 20% 80%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(192, 64, 0, 0.08) 0%, transparent 50%);
+        radial-gradient(circle at 20% 80%, rgba(138, 109, 59, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(184, 149, 79, 0.08) 0%, transparent 50%);
       pointer-events: none;
     }
 
@@ -64,9 +64,9 @@
       background: rgba(255, 255, 240, 0.95);
       border-radius: 20px;
       box-shadow:
-        0 20px 40px rgba(139, 69, 19, 0.2),
+        0 20px 40px rgba(138, 109, 59, 0.2),
         inset 0 1px 0 rgba(255, 255, 255, 0.6);
-      border: 1px solid rgba(139, 69, 19, 0.1);
+      border: 1px solid rgba(138, 109, 59, 0.1);
       max-width: 700px;
       width: 100%;
     }
@@ -100,9 +100,15 @@
       margin-bottom: 10px;
     }
 
+    .login-logo .brand-mark {
+      height: 72px;
+      width: auto;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+    }
+
     .form-control {
       background: rgba(247, 243, 233, 0.8);
-      border: 2px solid rgba(139, 69, 19, 0.2);
+      border: 2px solid rgba(138, 109, 59, 0.2);
       border-radius: 12px;
       padding: 15px 20px;
       color: var(--espresso);
@@ -112,12 +118,12 @@
     .form-control:focus {
       background: rgba(255, 255, 240, 0.9);
       border-color: var(--oak-brown);
-      box-shadow: 0 0 0 0.2rem rgba(139, 69, 19, 0.25);
+      box-shadow: 0 0 0 0.2rem rgba(138, 109, 59, 0.25);
       color: var(--espresso);
     }
 
     .form-control::placeholder {
-      color: rgba(54, 45, 29, 0.6);
+      color: rgba(31, 27, 22, 0.6);
     }
 
     .btn-login {
@@ -146,7 +152,7 @@
 
     .btn-login:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(139, 69, 19, 0.4);
+      box-shadow: 0 8px 25px rgba(138, 109, 59, 0.4);
       background: linear-gradient(135deg, var(--cedar) 0%, var(--mahogany) 50%, var(--oak-brown) 100%);
     }
 
@@ -184,19 +190,19 @@
     }
 
     .alert-danger {
-      background: rgba(192, 64, 0, 0.1);
-      border: 1px solid rgba(192, 64, 0, 0.3);
+      background: rgba(184, 149, 79, 0.1);
+      border: 1px solid rgba(184, 149, 79, 0.3);
       color: var(--mahogany);
       border-radius: 10px;
     }
 
     .card-footer {
       background: rgba(247, 243, 233, 0.6);
-      border-top: 1px solid rgba(139, 69, 19, 0.1);
+      border-top: 1px solid rgba(138, 109, 59, 0.1);
     }
 
     .text-muted {
-      color: rgba(54, 45, 29, 0.7) !important;
+      color: rgba(31, 27, 22, 0.7) !important;
     }
 
     .back-link {
@@ -232,7 +238,7 @@
         <div class="card login-card border-0">
           <div class="card-header login-header text-center py-5">
             <div class="login-logo">
-              <i class="fas fa-couch"></i>
+              <img src="/images/mcc-mark.png" alt="" class="brand-mark">
             </div>
             <h3 class="mb-2 brand-text">Admin Panel</h3>
             <p class="mb-0 opacity-90">
@@ -314,7 +320,7 @@
               </button>
             </form>
 
-            <hr class="my-4" style="border-color: rgba(139, 69, 19, 0.2);">
+            <hr class="my-4" style="border-color: rgba(138, 109, 59, 0.2);">
 
             <div class="text-center">
               <a href="/" class="back-link">
@@ -326,8 +332,7 @@
 
           <div class="card-footer text-center border-0" style="border-radius: 0 0 20px 20px;">
             <small class="text-muted brand-text">
-              <i class="fas fa-couch me-1"></i>
-              Delation Bilişim © 2025 - Güvenli Yönetim
+              Delation Bilişim © <%= new Date().getFullYear() %> - Güvenli Yönetim
             </small>
           </div>
         </div>
