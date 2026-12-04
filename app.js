@@ -1,15 +1,22 @@
-// app.js - sadece public path değişikliği
-const express = require('express');
+// app.js
 const path = require('path');
+
+// pkg kontrolü
+const isPackaged = typeof process.pkg !== 'undefined';
+
+// pkg uyumlu dotenv yükleme
+if (isPackaged) {
+    require('dotenv').config({ path: path.join(path.dirname(process.execPath), '.env') });
+} else {
+    require('dotenv').config();
+}
+
+const express = require('express');
 const session = require('express-session');
 const morgan = require('morgan');
 const cors = require('cors');
 const helmet = require('helmet');
-require('dotenv').config();
 const expressLayouts = require("express-ejs-layouts");
-
-// pkg kontrolü
-const isPackaged = typeof process.pkg !== 'undefined';
 
 // Database and Models
 const { syncDatabase } = require('./src/models');
@@ -21,13 +28,17 @@ const categoryRoutes = require('./src/routes/categories');
 const adminRoutes = require('./src/routes/admin');
 const apiRoutes = require('./src/routes/api');
 const maintenanceMode = require('./src/middleware/maintenanceMode');
+const { getSettings } = require('./src/utils/settings');
+
+const { SESSION_COOKIE } = require('./src/middleware/adminAuth');
 
 // Initialize Express
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Trust proxy for correct IP detection
-app.set('trust proxy', true);
+// Proxy güveni: 'true' her istemcinin X-Forwarded-For başlığına inanır (IP taklit edilebilir).
+// Varsayılan sadece aynı makinedeki proxy (nginx vb.); gerekirse .env TRUST_PROXY ile değiştirilir.
+app.set('trust proxy', process.env.TRUST_PROXY || 'loopback');
 
 app.use(expressLayouts);
 app.set("layout", false);
@@ -37,10 +48,20 @@ app.use((req, res, next) => {
     if (req.path.startsWith('/admin')) {
         res.locals.layout = 'admin/layout';
     } else if (req.path === '/' || req.path.startsWith('/maintenance') || req.path.startsWith('/404') || req.path.startsWith('/error')) {
-        res.locals.layout = false; // Ana sayfa ve özel sayfalar layout kullanmaz
+        res.locals.layout = false;
     } else {
-        res.locals.layout = 'pages/partials/layout'; // Diğer sayfalar layout kullanır
+        res.locals.layout = 'pages/partials/layout';
     }
+
+    // Hata ve 404 sayfaları kendi başına tam HTML; hangi yoldan gelirse gelsin çerçevesiz göster
+    const render = res.render.bind(res);
+    res.render = (view, options, cb) => {
+        if (view === 'pages/error' || view === 'pages/404') {
+            if (typeof options === 'function') { cb = options; options = {}; }
+            options = { ...(options || {}), layout: false };
+        }
+        return render(view, options, cb);
+    };
     next();
 });
 
@@ -61,25 +82,38 @@ app.use(cors({
 }));
 
 // Body Parser
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+// Dosyalar multer ile gelir; JSON/form gövdesi için büyük limit gerekmez
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // Static Files - pkg uyumlu
 const publicPath = isPackaged
     ? path.join(path.dirname(process.execPath), 'public')
     : path.join(__dirname, 'public');
 
-app.use(express.static(publicPath));
-app.use('/uploads', express.static(path.join(publicPath, 'uploads')));
+// Yüklenen dosyalar her seferinde benzersiz adla kaydedilir (zaman damgası + rastgele sayı),
+// içerikleri hiç değişmez: tarayıcı 1 yıl boyunca sunucuya hiç sormadan önbellekten kullanır.
+// Önce bu tanım gelmeli; genel static önce gelirse /uploads onun max-age=0 başlığıyla gidiyordu.
+app.use('/uploads', express.static(path.join(publicPath, 'uploads'), {
+    maxAge: '365d',
+    immutable: true
+}));
+// Diğer statik dosyalar (adı sabit, güncellenebilir): 1 gün önbellek, sonra yeniden doğrulama
+app.use(express.static(publicPath, { maxAge: '1d' }));
 
 // Session Configuration
+// Tek admin olduğu için oturumlar bellekte tutuluyor (yeniden başlatmada admin tekrar giriş yapar).
+if (!process.env.SESSION_SECRET) {
+    console.warn('⚠️  SESSION_SECRET tanımlı değil; her başlatmada rastgele anahtar üretiliyor.');
+}
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'mobilya-secret-key-2024',
+    secret: process.env.SESSION_SECRET || require('crypto').randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: false,
-    name: 'mobilya.sid',
+    name: SESSION_COOKIE,
     cookie: {
-        secure: false,
+        // HTTPS arkasında .env COOKIE_SECURE=true yapılmalı
+        secure: process.env.COOKIE_SECURE === 'true',
         httpOnly: true,
         maxAge: 24 * 60 * 60 * 1000,
         sameSite: 'lax',
@@ -89,19 +123,18 @@ app.use(session({
 }));
 
 // Logging
-if (process.env.NODE_ENV === 'development') {
-    app.use(morgan('dev'));
-} else {
-    app.use(morgan('combined'));
-}
+// Görsel/CSS/JS istekleri loglanmaz; bir sayfa onlarca satır üretiyordu
+const STATIC_LOG_SKIP = /^\/(uploads|css|js|images|fonts)\/|\.(ico|png|jpe?g|webp|gif|svg|css|js|map|woff2?)$/i;
+app.use(morgan(process.env.NODE_ENV === 'development' ? 'dev' : 'combined', {
+    skip: (req) => STATIC_LOG_SKIP.test(req.path)
+}));
 
 // Global Middleware
 app.use(async (req, res, next) => {
     try {
-        const { Settings } = require('./src/models');
-
-        res.locals.siteName = await Settings.getSetting('site_name', 'Mobilya Dünyası');
-        res.locals.siteDescription = await Settings.getSetting('site_description', 'En kaliteli mobilyalar burada');
+        const settings = await getSettings();
+        res.locals.siteName = settings.site_name || 'MCC Exclusive';
+        res.locals.siteDescription = settings.site_description || '';
         res.locals.currentPath = req.path;
         res.locals.isAdmin = req.path.startsWith('/admin');
 
@@ -151,6 +184,9 @@ const startServer = async () => {
         await syncDatabase();
         await createDefaultSettings();
 
+        // Otomatik yedek zamanlayıcısı (ayar kapalıysa hiçbir şey yapmaz)
+        require('./src/services/backup').startScheduler();
+
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
             console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -170,10 +206,10 @@ const createDefaultSettings = async () => {
         const { Settings } = require('./src/models');
 
         const defaultSettings = [
-            { key: 'site_name', value: 'Mobilya Dünyası', type: 'text', description: 'Site başlığı' },
-            { key: 'site_description', value: 'En kaliteli mobilyalar burada', type: 'text', description: 'Site açıklaması' },
-            { key: 'contact_email', value: 'info@mobilyadunyasi.com', type: 'text', description: 'İletişim e-postası' },
-            { key: 'contact_phone', value: '+90 532 123 45 67', type: 'text', description: 'İletişim telefonu' },
+            { key: 'site_name', value: 'MCC Exclusive', type: 'text', description: 'Site başlığı' },
+            { key: 'site_description', value: '', type: 'text', description: 'Site açıklaması' },
+            { key: 'contact_email', value: '', type: 'text', description: 'İletişim e-postası' },
+            { key: 'contact_phone', value: '', type: 'text', description: 'İletişim telefonu' },
             { key: 'products_per_page', value: '12', type: 'number', description: 'Sayfa başına ürün sayısı' },
             { key: 'featured_products_count', value: '8', type: 'number', description: 'Öne çıkan ürün sayısı' },
             { key: 'maintenance_mode', value: 'false', type: 'boolean', description: 'Bakım modu' },
@@ -200,11 +236,9 @@ const createDefaultSettings = async () => {
                     description: setting.description,
                     visible: true
                 });
-                console.log(`Created default setting: ${setting.key}`);
             }
         }
 
-        console.log('Default settings checked');
 
     } catch (error) {
         console.error('Default settings creation failed:', error);

@@ -1,5 +1,6 @@
 // src/controllers/admin/referenceController.js
 const { Reference } = require('../../models');
+const { removeUploadedFile } = require('../../middleware/upload');
 const fs = require('fs');
 const path = require('path');
 
@@ -93,10 +94,7 @@ const referenceController = {
                 newImage = `/uploads/references/${req.file.filename}`;
 
                 if (reference.image) {
-                    const oldImagePath = path.join(__dirname, '../../public', reference.image);
-                    if (fs.existsSync(oldImagePath)) {
-                        fs.unlinkSync(oldImagePath);
-                    }
+                    removeUploadedFile(reference.image);
                 }
             }
 

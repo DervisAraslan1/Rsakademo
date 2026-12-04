@@ -284,7 +284,7 @@
     const tbody = document.getElementById('categoryTableBody');
 
     let currentCategoryId = null;
-    let allCategories = <%- JSON.stringify(categories) %>;
+    let allCategories = <%- JSON.stringify(categories).replace(/</g, '\\u003c') %>;
     let hasChanges = false;
 
     // ✅ Drag & Drop (sadece silinen kategoriler gösterilmiyorsa)

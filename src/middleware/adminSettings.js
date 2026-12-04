@@ -1,28 +1,15 @@
 // src/middleware/adminSettings.js
-const { Settings } = require('../models');
+const { getSettings } = require('../utils/settings');
 
+// Tüm admin görünümlerinde res.locals.settings olarak kullanılabilir
 const loadAdminSettings = async (req, res, next) => {
     try {
-        // Tüm ayarları çek
-        const settingsArray = await Settings.findAll();
-
-        // Key-value objesine çevir
-        const settings = {};
-        settingsArray.forEach(setting => {
-            settings[setting.key] = setting.value;
-        });
-
-        // res.locals'a ekle (tüm view'larda kullanılabilir)
-        res.locals.settings = settings;
-
-        next();
+        res.locals.settings = await getSettings();
     } catch (error) {
         console.error('Admin settings load error:', error);
-        res.locals.settings = {
-            site_name: 'Mobilya Dünyası' // Varsayılan değer
-        };
-        next();
+        res.locals.settings = { site_name: 'MCC Exclusive' };
     }
+    next();
 };
 
 module.exports = loadAdminSettings;

@@ -1,27 +1,23 @@
 // src/middleware/adminAuth.js
 
-const adminAuth = (req, res, next) => {
-    console.log('🔐 AdminAuth Check:', {
-        path: req.path,
-        sessionID: req.sessionID,
-        hasSession: !!req.session,
-        hasAdmin: !!req.session?.admin,
-        cookies: req.headers.cookie
-    });
+const SESSION_COOKIE = 'mobilya.sid';
 
+const adminAuth = (req, res, next) => {
     // Login ve public sayfalar için auth bypass
     const publicPaths = ['/admin/login', '/admin/forgot-password'];
     if (publicPaths.includes(req.path)) {
         return next();
     }
 
-    // Session ve admin kontrolü
     if (req.session && req.session.admin) {
-        console.log('✅ Admin authenticated:', req.session.admin.username);
         return next();
     }
 
-    console.log('❌ Admin not authenticated, redirecting to login');
+    // AJAX istekleri yönlendirme yerine 401 alsın
+    if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(401).json({ success: false, message: 'Admin girişi gerekli' });
+    }
+
     res.redirect('/admin/login');
 };
 
@@ -37,24 +33,11 @@ const superAdminAuth = (req, res, next) => {
             layout: 'admin/layout',
             currentPage: '',
             message: 'Bu sayfaya erişim yetkiniz yok. Sadece süper adminler bu sayfayı görüntüleyebilir.',
-            admin: req.session.admin,
-            error: 'Bu işlem için süper admin yetkisi gereklidir.'
+            admin: req.session.admin
         });
     }
 
-    console.log('✅ Super Admin authenticated:', req.session.admin.username);
     next();
 };
 
-// Logout route için helper
-const adminLogout = (req, res) => {
-    req.session.destroy((err) => {
-        if (err) {
-            console.error('Logout error:', err);
-        }
-        res.clearCookie('connect.sid');
-        res.redirect('/admin/login');
-    });
-};
-
-module.exports = { adminAuth, superAdminAuth, adminLogout };
+module.exports = { adminAuth, superAdminAuth, SESSION_COOKIE };

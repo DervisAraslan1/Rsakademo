@@ -1,15 +1,125 @@
+<%
+  const _title = (typeof title !== 'undefined' && title) ? title : 'Hata';
+  const _message = (typeof message !== 'undefined' && message) ? message : 'Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.';
+  const _detail = (typeof error !== 'undefined' && error && error.message) ? error.message : null;
+  const _code = (_title.match(/^\d{3}/) || ['Hata'])[0];
+%>
 <!DOCTYPE html>
-<html>
+<html lang="tr">
 
 <head>
-    <title>Hata</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title><%= _title %> - Mcc Exclusive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary-color: #2c2c2c;
+      --accent-color: #c8b79c;
+      --accent-hover: #b9a589;
+      --text-muted: #6b7280;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-color);
+      padding: 20px;
+    }
+
+    .container { text-align: center; max-width: 600px; }
+
+    .error-code {
+      font-size: 120px;
+      font-weight: 700;
+      color: var(--accent-color);
+      line-height: 1;
+      margin-bottom: 20px;
+      text-shadow: 0 4px 20px rgba(200, 183, 156, 0.3);
+    }
+
+    .error-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .error-message {
+      font-size: 18px;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    .error-detail {
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      color: #9a3412;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: -20px 0 32px;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: 0;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(200, 183, 156, 0.3);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200, 183, 156, 0.4); }
+
+    .btn-secondary { background: #f3f4f6; color: var(--primary-color); }
+    .btn-secondary:hover { background: #e5e7eb; }
+
+    @media (max-width: 640px) {
+      .error-code { font-size: 80px; }
+      .error-title { font-size: 24px; }
+      .error-message { font-size: 16px; }
+    }
+  </style>
 </head>
 
 <body>
-    <h1>Bir hata oluştu!</h1>
-    <p>
-        <%= error.message %>
-    </p>
+  <div class="container">
+    <div class="error-code"><%= _code %></div>
+    <h1 class="error-title">Bir şeyler ters gitti</h1>
+    <p class="error-message"><%= _message %></p>
+    <% if (_detail) { %>
+      <div class="error-detail"><%= _detail %></div>
+    <% } %>
+    <div class="actions">
+      <a href="/" class="btn btn-primary">Ana Sayfaya Dön</a>
+      <button type="button" class="btn btn-secondary" onclick="history.length > 1 ? history.back() : location.reload()">Geri Git</button>
+    </div>
+  </div>
 </body>
 
 </html>

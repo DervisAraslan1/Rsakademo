@@ -1,7 +1,10 @@
 // src/controllers/adminController.js
 const { Product, Category, Slider, Settings, Logs, User } = require('../models');
+const { getSettings } = require('../utils/settings');
 const { Op } = require('sequelize');
 const bcrypt = require('bcryptjs');
+const { SESSION_COOKIE } = require('../middleware/adminAuth');
+const { isWeakPassword } = require('../utils/password');
 
 const adminController = {
     // Login sayfası
@@ -11,11 +14,7 @@ const adminController = {
         }
 
         // Settings'i al
-        const settingsArray = await Settings.findAll();
-        const settings = {};
-        settingsArray.forEach(setting => {
-            settings[setting.key] = setting.value;
-        });
+        const settings = await getSettings();
 
         res.render('admin/login', {
             title: 'Admin Giriş',
@@ -39,16 +38,13 @@ const adminController = {
                 }
             });
 
-            if (!user) {
-                console.log('❌ Kullanıcı bulunamadı:', username);
+            if (!user || typeof password !== 'string' || !(await bcrypt.compare(password, user.password))) {
+                console.warn(`Başarısız admin girişi (${req.ip})`);
                 return res.redirect('/admin/login?error=invalid');
             }
 
-            const isValidPassword = await bcrypt.compare(password, user.password);
-            if (!isValidPassword) {
-                console.log('❌ Yanlış şifre:', username);
-                return res.redirect('/admin/login?error=invalid');
-            }
+            // Oturum sabitleme (session fixation) saldırısına karşı girişte yeni oturum kimliği al
+            await new Promise((resolve, reject) => req.session.regenerate(err => (err ? reject(err) : resolve())));
 
             // Session'a kaydet
             req.session.admin = {
@@ -57,7 +53,11 @@ const adminController = {
                 email: user.email,
                 role: user.role,
                 full_name: user.full_name,
-                loginTime: new Date()
+                loginTime: new Date(),
+                authAt: Date.now(),
+                // Zayıf şifreyle girildiyse panelde "şifrenizi ne yapalım?" penceresi açılır
+                weakPassword: isWeakPassword(password, user.username),
+                passwordPromptDismissed: false
             };
 
             req.session.save(async (err) => {
@@ -78,7 +78,6 @@ const adminController = {
                         req
                     );
 
-                    console.log('✅ Başarılı giriş:', user.username);
                     return res.redirect('/admin/dashboard');
                 } catch (logError) {
                     console.error('⚠️ Log kaydetme hatası:', logError);
@@ -111,7 +110,7 @@ const adminController = {
                     if (err) {
                         console.error('Logout error:', err);
                     }
-                    res.clearCookie('connect.sid');
+                    res.clearCookie(SESSION_COOKIE);
                     res.redirect('/admin/login');
                 });
             } else {
@@ -172,16 +171,12 @@ const adminController = {
                 }
             });
 
-            const settingsArray = await Settings.findAll();
-            const settings = {};
-            settingsArray.forEach(setting => {
-                settings[setting.key] = setting.value;
-            });
+            const settings = await getSettings();
 
             const monthlyViews = await Settings.getSetting('monthly_visits', '0');
 
             res.render('admin/dashboard', {
-                title: `Dashboard - ${settings.site_name || 'Mobilya Dünyası'} Admin`,
+                title: `Dashboard - ${settings.site_name || 'MCC Exclusive'} Admin`,
                 layout: 'admin/layout',
                 currentPage: 'dashboard',
                 admin: req.session.admin,

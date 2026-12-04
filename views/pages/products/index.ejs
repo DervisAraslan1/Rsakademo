@@ -9,21 +9,21 @@
     <% products.forEach(product => { %>
     <div class="product-card" onclick="window.location.href='/products/<%= product.slug %>'">
       <div class="product-image-wrapper">
-        <% 
-          let productImage = settings?.default_product_image || 'https://via.placeholder.com/300x300/8B4513/FFFFFF?text=?';
-          if (product.images && product.images.length > 0) {
-            if (typeof product.images === 'string') {
-              try {
-                const images = JSON.parse(product.images);
-                productImage = images[0] || productImage;
-              } catch (e) {
-                productImage = product.images;
+        <%
+            let productImage = settings?.default_product_image || 'https://via.placeholder.com/300x300/8B4513/FFFFFF?text=?';
+            if (product.images && product.images.length > 0) {
+              if (typeof product.images === 'string') {
+                try {
+                  const images = JSON.parse(product.images);
+                  productImage = images[0] || productImage;
+                } catch (e) {
+                  productImage = product.images;
+                }
+              } else if (Array.isArray(product.images)) {
+                productImage = product.images[0] || productImage;
               }
-            } else if (Array.isArray(product.images)) {
-              productImage = product.images[0] || productImage;
             }
-          }
-        %>
+          %>
         <img src="<%= productImage %>" alt="<%= product.name %>" class="product-image" loading="lazy">
 
         <div class="product-badge">Yeni</div>
@@ -66,22 +66,76 @@
     <% } %>
   </div>
 
-  <div class="loading" id="loadingIndicator">
-    <div class="loading-spinner"></div>
-    Yükleniyor...
-  </div>
+  <!-- PAGINATION -->
+  <% if (totalPages > 1) { %>
+  <nav class="pagination-nav" aria-label="Sayfalama">
+    <ul class="pagination">
 
-  <% if (hasMore) { %>
-  <div class="load-more-section">
-    <button class="btn-load-more" id="loadMoreBtn" onclick="loadMore()">
-      Daha Fazla Yükle
-    </button>
-  </div>
+      <!-- Önceki -->
+      <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+        <a class="page-link" href="?page=<%= currentPage - 1 %><%= currentCategory ? '' : '' %><%= sort !== 'newest' ? '&sort=' + sort : '' %><%= (typeof query !== 'undefined' && query) ? '&q=' + encodeURIComponent(query) : '' %>" aria-label="Önceki">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+      </li>
+
+      <%
+        // Gösterilecek sayfa numaralarını hesapla
+        const delta = 2; // her yönde kaç sayfa
+        const rangeStart = Math.max(1, currentPage - delta);
+        const rangeEnd   = Math.min(totalPages, currentPage + delta);
+      %>
+
+      <!-- İlk sayfa + ... -->
+      <% if (rangeStart > 1) { %>
+      <li class="page-item">
+        <a class="page-link" href="?page=1<%= sort !== 'newest' ? '&sort=' + sort : '' %><%= (typeof query !== 'undefined' && query) ? '&q=' + encodeURIComponent(query) : '' %>">1</a>
+      </li>
+      <% if (rangeStart > 2) { %>
+      <li class="page-item disabled"><span class="page-link ellipsis">…</span></li>
+      <% } %>
+      <% } %>
+
+      <!-- Orta sayfa numaraları -->
+      <% for (let i = rangeStart; i <= rangeEnd; i++) { %>
+      <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+        <a class="page-link" href="?page=<%= i %><%= sort !== 'newest' ? '&sort=' + sort : '' %><%= (typeof query !== 'undefined' && query) ? '&q=' + encodeURIComponent(query) : '' %>"><%= i %></a>
+      </li>
+      <% } %>
+
+      <!-- ... + Son sayfa -->
+      <% if (rangeEnd < totalPages) { %>
+      <% if (rangeEnd < totalPages - 1) { %>
+      <li class="page-item disabled"><span class="page-link ellipsis">…</span></li>
+      <% } %>
+      <li class="page-item">
+        <a class="page-link" href="?page=<%= totalPages %><%= sort !== 'newest' ? '&sort=' + sort : '' %><%= (typeof query !== 'undefined' && query) ? '&q=' + encodeURIComponent(query) : '' %>"><%= totalPages %></a>
+      </li>
+      <% } %>
+
+      <!-- Sonraki -->
+      <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+        <a class="page-link" href="?page=<%= currentPage + 1 %><%= sort !== 'newest' ? '&sort=' + sort : '' %><%= (typeof query !== 'undefined' && query) ? '&q=' + encodeURIComponent(query) : '' %>" aria-label="Sonraki">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </a>
+      </li>
+
+    </ul>
+
+    <div class="pagination-info">
+      Sayfa <strong><%= currentPage %></strong> / <strong><%= totalPages %></strong>
+      &nbsp;·&nbsp;
+      Toplam <strong><%= totalProducts %></strong> ürün
+    </div>
+  </nav>
   <% } %>
+
 </section>
 
 <style>
-  /* Products Sayfasına Özel CSS */
   .products-section {
     min-height: 80vh;
   }
@@ -185,7 +239,6 @@
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    font-size: 16px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
@@ -197,7 +250,7 @@
   }
 
   .btn-icon.favorite {
-    background: var(--favorite-color);
+    background: var(--favorite-color, #ef4444);
     color: white;
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
   }
@@ -272,87 +325,88 @@
     margin-bottom: 20px;
   }
 
-  .load-more-section {
-    text-align: center;
-    margin: 80px 0;
+  /* ── PAGINATION ── */
+  .pagination-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 60px;
   }
 
-  .btn-load-more {
-    background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
-    color: white;
-    border: none;
-    padding: 16px 48px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    border-radius: 50px;
-    box-shadow: 0 4px 20px rgba(200, 183, 156, 0.3);
-    position: relative;
-    overflow: hidden;
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
-  .btn-load-more::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.6s;
+  .page-item.disabled .page-link {
+    pointer-events: none;
+    opacity: 0.4;
+    cursor: default;
   }
 
-  .btn-load-more:hover::before {
-    left: 100%;
-  }
-
-  .btn-load-more:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(200, 183, 156, 0.4);
-  }
-
-  .btn-load-more:disabled {
-    background: #ddd;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-  }
-
-  .loading {
-    display: none;
-    text-align: center;
-    padding: 40px;
-    font-size: 16px;
-    color: var(--text-muted);
+  .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--primary-color);
+    font-size: 14px;
     font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    user-select: none;
   }
 
-  .loading.active {
-    display: block;
+  .page-link:hover {
+    background: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(200, 183, 156, 0.35);
   }
 
-  .loading-spinner {
-    width: 32px;
-    height: 32px;
-    border: 3px solid var(--border-color);
-    border-top: 3px solid var(--accent-color);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin: 0 auto 16px;
+  .page-item.active .page-link {
+    background: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+    box-shadow: 0 4px 14px rgba(200, 183, 156, 0.4);
+    font-weight: 700;
+    pointer-events: none;
   }
 
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-
-    100% {
-      transform: rotate(360deg);
-    }
+  .page-link.ellipsis {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+    min-width: 28px;
+    padding: 0;
+    color: var(--text-muted);
+    letter-spacing: 1px;
   }
 
+  .pagination-info {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .pagination-info strong {
+    color: var(--primary-color);
+  }
+
+  /* empty state */
   .empty-state {
     text-align: center;
     padding: 80px 20px;
@@ -365,6 +419,7 @@
     color: var(--primary-color);
   }
 
+  /* ── RESPONSIVE ── */
   @media (max-width: 1200px) {
     .products-grid {
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -386,11 +441,6 @@
 
     .products-header h1 {
       font-size: 24px;
-    }
-
-    .product-card {
-      cursor: pointer;
-      -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
     }
 
     .product-info {
@@ -430,6 +480,26 @@
       font-size: 10px;
       padding: 4px 8px;
     }
+
+    .page-link {
+      min-width: 38px;
+      height: 38px;
+      font-size: 13px;
+      padding: 0 10px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pagination {
+      gap: 4px;
+    }
+
+    .page-link {
+      min-width: 34px;
+      height: 34px;
+      font-size: 12px;
+      padding: 0 8px;
+    }
   }
 </style>
 
@@ -438,30 +508,11 @@
     default_product_image: '<%= settings?.default_product_image || "" %>'.trim() || null,
     site_name: '<%= settings?.site_name || "RSAKA" %>'
   };
-  let currentPage = <%= currentPage %>;
-  const totalPages = <%= totalPages %>;
-  const categorySlug = '<%= currentCategory || "" %>';
-  let isLoading = false;
-  let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
 
-  const imageObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const img = entry.target;
-        if (img.dataset.src) {
-          img.src = img.dataset.src;
-          img.removeAttribute('data-src');
-        }
-        img.classList.remove('loading');
-        observer.unobserve(img);
-      }
-    });
-  });
+  let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
 
   document.addEventListener('DOMContentLoaded', () => {
     updateFavoriteButtons();
-    const images = document.querySelectorAll('img[loading="lazy"]');
-    images.forEach(img => imageObserver.observe(img));
   });
 
   function updateFavoriteButtons() {
@@ -497,108 +548,16 @@
     localStorage.setItem('favorites', JSON.stringify(favorites));
   }
 
-  async function loadMore() {
-    if (isLoading || currentPage >= totalPages) return;
-    isLoading = true;
-    const loadMoreBtn = document.getElementById('loadMoreBtn');
-    const loadingIndicator = document.getElementById('loadingIndicator');
-    loadMoreBtn.disabled = true;
-    loadingIndicator.classList.add('active');
-
-    try {
-      const url = categorySlug ?
-        `/categories/api/${categorySlug}/load-more?page=${currentPage + 1}` :
-        `/products/api/load-more?page=${currentPage + 1}`;
-
-      const response = await fetch(url);
-      const data = await response.json();
-
-      if (data.products && data.products.length > 0) {
-        const productsGrid = document.getElementById('productsGrid');
-        data.products.forEach(product => {
-          const productCard = createProductCard(product);
-          productsGrid.insertAdjacentHTML('beforeend', productCard);
-        });
-        currentPage = data.currentPage;
-        updateFavoriteButtons();
-        if (!data.hasMore) {
-          loadMoreBtn.style.display = 'none';
-        }
-      }
-    } catch (error) {
-      console.error('Ürünler yüklenirken hata:', error);
-      showNotification('Ürünler yüklenirken bir hata oluştu', 'error');
-    } finally {
-      isLoading = false;
-      loadMoreBtn.disabled = false;
-      loadingIndicator.classList.remove('active');
-    }
-  }
-
-  function createProductCard(product) {
-    let productImage = window.settings?.default_product_image || 'https://via.placeholder.com/300x300/8B4513/FFFFFF?text=?';
-    if (product.images && product.images.length > 0) {
-      if (typeof product.images === 'string') {
-        try {
-          const images = JSON.parse(product.images);
-          productImage = images[0] || productImage;
-        } catch (e) {
-          productImage = product.images;
-        }
-      } else if (Array.isArray(product.images)) {
-        productImage = product.images[0] || productImage;
-      }
-    }
-    const price = product.price ? `₺${parseFloat(product.price).toLocaleString('tr-TR', {minimumFractionDigits: 2})}` : '';
-    const categoryName = product.categories && product.categories[0] ? product.categories[0].name : 'Genel';
-
-    return `
-    <div class="product-card" onclick="window.location.href='/products/${product.slug}'">
-      <div class="product-image-wrapper">
-        <img src="${productImage}" alt="${product.name}" class="product-image" loading="lazy">
-        <div class="product-badge">Yeni</div>
-        <div class="product-buttons">
-          <button class="btn-icon favorite-btn" onclick="event.stopPropagation(); toggleFavorite(${product.id}, this)" title="Favorilere Ekle" data-product-id="${product.id}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
-          </button>
-          <button class="btn-icon" onclick="event.stopPropagation(); quickView(${product.id})" title="Hızlı Görünüm">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div class="product-info">
-        <h3 class="product-title">
-          <a href="/products/${product.slug}">${product.name}</a>
-        </h3>
-        <div class="product-category">${categoryName}</div>
-        ${price ? `<div class="product-price">${price}</div>` : ''}
-      </div>
-    </div>
-  `;
-  }
-
   function showNotification(message, type = 'info') {
     const notification = document.createElement('div');
     notification.style.cssText = `
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
-    color: white;
-    padding: 12px 24px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    z-index: 1000;
-    transform: translateX(100%);
-    transition: transform 0.3s ease;
-    font-size: 14px;
-    font-weight: 500;
-  `;
+      position: fixed; top: 20px; right: 20px;
+      background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+      color: white; padding: 12px 24px; border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000;
+      transform: translateX(100%); transition: transform 0.3s ease;
+      font-size: 14px; font-weight: 500;
+    `;
     notification.textContent = message;
     document.body.appendChild(notification);
     setTimeout(() => notification.style.transform = 'translateX(0)', 100);
@@ -607,6 +566,16 @@
       setTimeout(() => document.body.contains(notification) && document.body.removeChild(notification), 300);
     }, 3000);
   }
+
+  // Sayfa değişiminde scroll'u en üste al
+  document.querySelectorAll('.pagination .page-link').forEach(link => {
+    link.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+  });
 </script>
 
 <%- include('quickview') %>

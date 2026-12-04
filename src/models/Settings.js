@@ -75,6 +75,7 @@ Settings.setSetting = async function (key, value, type = 'text', description = n
             description
         });
 
+        require('../utils/settings').clearSettingsCache();
         return setting;
     } catch (error) {
         console.error('Settings setSetting error:', error);

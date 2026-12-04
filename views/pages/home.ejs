@@ -236,8 +236,11 @@
       margin-top: 4px;
     }
 
-    .category-group:hover .category-children {
-      display: block;
+    /* ✅ DESKTOP: Hover ile aç */
+    @media (min-width: 769px) {
+      .category-group:hover .category-children {
+        display: block;
+      }
     }
 
     .category-child {
@@ -366,7 +369,7 @@
       width: 8px;
     }
 
-    /* ✅ PDF Modal Stilleri */
+    /* PDF Modal Stilleri */
     .pdf-modal {
       display: none;
       position: fixed;
@@ -546,7 +549,7 @@
       }
     }
 
-    /* ✅ MOBİL RESPONSIVE */
+    /* ✅ MOBİL RESPONSIVE - IOS/ANDROID FIX */
     @media (max-width: 768px) {
       body {
         overflow: auto;
@@ -608,21 +611,21 @@
         right: 25px;
       }
 
-      .category-group:hover .category-children {
-        display: block;
-        max-height: 0;
-      }
-
+      /* ✅ MOBİL: Toggle ile aç/kapa */
       .category-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 10px;
       }
 
       .category-main {
         flex: 1;
-        line-height: 38px;
+        line-height: 42px;
         font-size: 13px;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
 
       .category-main::before {
@@ -633,18 +636,28 @@
         padding-left: 0;
       }
 
+      /* ✅ Toggle butonu - sadece alt kategorisi olanlarda göster */
       .category-toggle {
         display: none;
-        width: 32px;
-        height: 32px;
+        width: 36px;
+        height: 36px;
         background: rgba(255, 255, 255, 0.15);
-        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
         cursor: pointer;
         flex-shrink: 0;
         align-items: center;
         justify-content: center;
-        -webkit-tap-highlight-color: rgba(255, 255, 255, 0.2);
+        -webkit-tap-highlight-color: transparent;
         backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .category-toggle:active {
+        background: rgba(255, 255, 255, 0.25);
+        transform: scale(0.95);
       }
 
       .category-group.has-children .category-toggle {
@@ -653,9 +666,9 @@
 
       .category-toggle::before {
         content: '▼';
-        font-size: 11px;
+        font-size: 12px;
         color: #fff;
-        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         display: inline-block;
       }
 
@@ -663,26 +676,33 @@
         transform: rotate(180deg);
       }
 
+      /* ✅ Alt kategoriler - animasyonlu açılma */
       .category-children {
         display: block;
         max-height: 0;
         overflow: hidden;
-        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         padding-left: 15px;
         padding-top: 0;
+        padding-bottom: 0;
       }
 
       .category-children.active {
-        max-height: 1000px;
+        max-height: 2000px;
+        /* ✅ Yeterince büyük değer */
         padding-top: 8px;
+        padding-bottom: 4px;
       }
 
       .category-child {
-        line-height: 32px;
+        line-height: 36px;
         font-size: 12px;
         opacity: 0;
         transform: translateX(-10px);
-        transition: opacity 0.3s ease 0.1s, transform 0.3s ease 0.1s;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
 
       .category-child::before {
@@ -693,9 +713,31 @@
         padding-left: 12px;
       }
 
+      /* ✅ Aktif olduğunda görünür yap */
       .category-children.active .category-child {
         opacity: 1;
         transform: translateX(0);
+      }
+
+      /* ✅ Sıralı animasyon için delay */
+      .category-children.active .category-child:nth-child(1) {
+        transition-delay: 0.05s;
+      }
+
+      .category-children.active .category-child:nth-child(2) {
+        transition-delay: 0.1s;
+      }
+
+      .category-children.active .category-child:nth-child(3) {
+        transition-delay: 0.15s;
+      }
+
+      .category-children.active .category-child:nth-child(4) {
+        transition-delay: 0.2s;
+      }
+
+      .category-children.active .category-child:nth-child(5) {
+        transition-delay: 0.25s;
       }
 
       .info-links li,
@@ -724,7 +766,7 @@
         padding-right: 0;
       }
 
-      /* ✅ MOBİL PDF MODAL */
+      /* MOBİL PDF MODAL */
       .pdf-modal-content {
         width: 100%;
         height: 100%;
@@ -868,12 +910,12 @@
               <%= category.name %>
             </a>
             <% if (hasChildren) { %>
-            <span class="category-toggle"></span>
+            <span class="category-toggle" data-category="<%= category.slug %>"></span>
             <% } %>
           </div>
 
           <% if (hasChildren) { %>
-          <div class="category-children">
+          <div class="category-children" data-children="<%= category.slug %>">
             <% category.children.forEach(child => { %>
             <a href="/categories/<%= child.slug %>" class="category-child">
               <%= child.name %>
@@ -922,7 +964,7 @@
     </div>
   </div>
 
-  <!-- ✅ PDF Modal with PDF.js -->
+  <!-- PDF Modal with PDF.js -->
   <div class="pdf-modal" id="pdfModal">
     <div class="pdf-modal-content">
       <div class="pdf-modal-header">
@@ -953,32 +995,23 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     document.addEventListener('DOMContentLoaded', function() {
-      // Kategori toggle işlevleri
+      // ✅ MOBİL: Kategori toggle - iOS/Android uyumlu
       const toggles = document.querySelectorAll('.category-toggle');
 
-      toggles.forEach(function(toggle) {
+      toggles.forEach(toggle => {
+        // ✅ SADECE CLICK kullan - iOS/Android için en güvenilir yöntem
         toggle.addEventListener('click', function(e) {
           e.preventDefault();
           e.stopPropagation();
 
-          const group = this.closest('.category-group');
-          const children = group.querySelector('.category-children');
+          const categorySlug = this.getAttribute('data-category');
+          const children = document.querySelector(`[data-children="${categorySlug}"]`);
 
+          // Toggle active class
           this.classList.toggle('active');
-          children.classList.toggle('active');
-        });
-
-        toggle.addEventListener('touchstart', function(e) {
-          e.preventDefault();
-          e.stopPropagation();
-
-          const group = this.closest('.category-group');
-          const children = group.querySelector('.category-children');
-
-          this.classList.toggle('active');
-          children.classList.toggle('active');
-        }, {
-          passive: false
+          if (children) {
+            children.classList.toggle('active');
+          }
         });
       });
 
@@ -1064,6 +1097,7 @@
         nextPageBtn.disabled = pageNum >= pdfDoc.numPages;
       }
 
+      // ✅ PDF Modal Aç
       if (openCatalog && catalogUrl) {
         openCatalog.addEventListener('click', function(e) {
           e.preventDefault();
@@ -1132,31 +1166,37 @@
         }
       });
 
-      // Touch swipe desteği (mobil için)
+      // ✅ Touch swipe desteği (mobil için) - iOS/Android uyumlu
       let touchStartX = 0;
       let touchEndX = 0;
 
       pdfCanvas.addEventListener('touchstart', function(e) {
         touchStartX = e.changedTouches[0].screenX;
-      }, false);
+      }, {
+        passive: true
+      });
 
       pdfCanvas.addEventListener('touchend', function(e) {
         touchEndX = e.changedTouches[0].screenX;
         handleSwipe();
-      }, false);
+      }, {
+        passive: true
+      });
 
       function handleSwipe() {
-        if (touchEndX < touchStartX - 50) {
+        const swipeThreshold = 50; // Minimum swipe mesafesi
+
+        if (touchEndX < touchStartX - swipeThreshold) {
           // Sola kaydırma - sonraki sayfa
           onNextPage();
         }
-        if (touchEndX > touchStartX + 50) {
+        if (touchEndX > touchStartX + swipeThreshold) {
           // Sağa kaydırma - önceki sayfa
           onPrevPage();
         }
       }
 
-      // Google Translate ile dil değiştirme
+      // ✅ Google Translate ile dil değiştirme
       const langBtn = document.getElementById('langBtn');
       let currentLang = localStorage.getItem('siteLang') || 'tr';
 

@@ -1,11 +1,13 @@
 const { Category, Product, Settings, sequelize } = require('../models');
+const { getSettings } = require('../utils/settings');
 const { Op } = require('sequelize');
 
+const { toPage } = require('../utils/paging');
 const categoryController = {
     show: async (req, res) => {
         try {
             const { slug } = req.params;
-            const page = parseInt(req.query.page) || 1;
+            const page = toPage(req.query.page, 1);
             const limit = 18;
             const offset = (page - 1) * limit;
             const sort = req.query.sort || 'newest';
@@ -89,21 +91,8 @@ const categoryController = {
                 ]
             });
 
-            categories.forEach((cat, index) => {
-                console.log(`\n${index + 1}. ${cat.name}`);
-                console.log('   Alt Kategori:', cat.children ? cat.children.length : 0);
-                if (cat.children && cat.children.length > 0) {
-                    cat.children.forEach((child, i) => {
-                        console.log(`      ${i + 1}. ${child.name} (${child.slug})`);
-                    });
-                }
-            });
 
-            const settingsData = await Settings.findAll();
-            const settings = {};
-            settingsData.forEach(s => {
-                settings[s.key] = s.value;
-            });
+            const settings = await getSettings();
 
             const totalPages = Math.ceil(count / limit);
 
@@ -146,7 +135,7 @@ const categoryController = {
     loadMore: async (req, res) => {
         try {
             const { slug } = req.params;
-            const page = parseInt(req.query.page) || 2;
+            const page = toPage(req.query.page, 2);
             const limit = 18;
             const offset = (page - 1) * limit;
             const sort = req.query.sort || 'newest';

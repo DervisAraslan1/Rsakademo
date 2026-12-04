@@ -1,5 +1,6 @@
 // src/controllers/admin/categoryController.js
 const { Category, Product, Logs, sequelize } = require('../../models');
+const { makeSlug } = require('../../utils/slug');
 const { Op } = require('sequelize');
 
 const adminCategoryController = {
@@ -129,16 +130,7 @@ const adminCategoryController = {
             const { name, description, parent_id } = req.body;
 
             // Slug oluştur
-            let slug = name.toLowerCase()
-                .replace(/ş/g, 's')
-                .replace(/ğ/g, 'g')
-                .replace(/ü/g, 'u')
-                .replace(/ö/g, 'o')
-                .replace(/ı/g, 'i')
-                .replace(/ç/g, 'c')
-                .replace(/[^a-z0-9]/g, '-')
-                .replace(/-+/g, '-')
-                .replace(/^-|-$/g, '');
+            let slug = makeSlug(name);
 
             // Slug kontrolü
             const existingCategory = await Category.findOne({
@@ -208,16 +200,7 @@ const adminCategoryController = {
             const oldValues = category.toJSON();
 
             // Slug güncelle
-            let slug = name.toLowerCase()
-                .replace(/ş/g, 's')
-                .replace(/ğ/g, 'g')
-                .replace(/ü/g, 'u')
-                .replace(/ö/g, 'o')
-                .replace(/ı/g, 'i')
-                .replace(/ç/g, 'c')
-                .replace(/[^a-z0-9]/g, '-')
-                .replace(/-+/g, '-')
-                .replace(/^-|-$/g, '');
+            let slug = makeSlug(name);
 
             const existingCategory = await Category.findOne({
                 where: {

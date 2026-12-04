@@ -2,12 +2,13 @@
 const { Product, Category, Slider, Settings } = require('../models');
 const { Op } = require('sequelize');
 
+const { toPage, toLimit } = require('../utils/paging');
 const apiController = {
     // Ürünler API
     products: async (req, res) => {
         try {
-            const page = parseInt(req.query.page) || 1;
-            const limit = parseInt(req.query.limit) || 12;
+            const page = toPage(req.query.page, 1);
+            const limit = toLimit(req.query.limit, 12);
             const offset = (page - 1) * limit;
 
             const products = await Product.findAll({
@@ -45,8 +46,9 @@ const apiController = {
     // Tek ürün API
     product: async (req, res) => {
         try {
-            const product = await Product.findByPk(req.params.id, {
-                where: { visible: 1 },
+            // findByPk 'where' seçeneğini yok sayar; silinmiş (visible=0) ürün de dönüyordu
+            const product = await Product.findOne({
+                where: { id: req.params.id, visible: 1, active: 1 },
                 include: [{
                     model: Category,
                     as: 'categories',
@@ -173,7 +175,7 @@ const apiController = {
     searchProducts: async (req, res) => {
         try {
             const query = req.query.q || '';
-            const limit = parseInt(req.query.limit) || 10;
+            const limit = toLimit(req.query.limit, 10);
 
             if (!query.trim()) {
                 return res.json({
@@ -221,7 +223,7 @@ const apiController = {
     searchSuggestions: async (req, res) => {
         try {
             const query = req.query.q || '';
-            const limit = parseInt(req.query.limit) || 5;
+            const limit = toLimit(req.query.limit, 5);
 
             if (!query.trim()) {
                 return res.json({
@@ -263,8 +265,8 @@ const apiController = {
         try {
             const { productId } = req.body;
 
-            const product = await Product.findByPk(productId, {
-                where: { visible: 1 },
+            const product = await Product.findOne({
+                where: { id: productId, visible: 1, active: 1 },
                 attributes: ['id', 'name', 'slug', 'price', 'images']
             });
 
@@ -293,7 +295,7 @@ const apiController = {
     recentProducts: async (req, res) => {
         try {
             const ids = req.query.ids || '';
-            const productIds = ids.split(',').filter(id => id && !isNaN(id));
+            const productIds = String(ids).split(',').filter(id => id && !isNaN(id)).slice(0, 100);
 
             if (productIds.length === 0) {
                 return res.json({
@@ -334,8 +336,8 @@ const apiController = {
     filterProducts: async (req, res) => {
         try {
             const { category, minPrice, maxPrice, material, color, sort = 'newest' } = req.query;
-            const page = parseInt(req.query.page) || 1;
-            const limit = parseInt(req.query.limit) || 12;
+            const page = toPage(req.query.page, 1);
+            const limit = toLimit(req.query.limit, 12);
             const offset = (page - 1) * limit;
 
             let whereCondition = { visible: 1 };
@@ -425,8 +427,8 @@ const apiController = {
     categoryProducts: async (req, res) => {
         try {
             const { slug } = req.params;
-            const page = parseInt(req.query.page) || 1;
-            const limit = parseInt(req.query.limit) || 12;
+            const page = toPage(req.query.page, 1);
+            const limit = toLimit(req.query.limit, 12);
             const offset = (page - 1) * limit;
 
             const category = await Category.findOne({

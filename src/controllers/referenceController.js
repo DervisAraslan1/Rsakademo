@@ -1,6 +1,7 @@
 // src/controllers/referenceController.js
 const { Reference, Settings, Category } = require('../models');
 
+const { getSettings } = require('../utils/settings');
 exports.index = async (req, res) => {
     try {
         // Referansları çek
@@ -31,11 +32,7 @@ exports.index = async (req, res) => {
         });
 
         // Settings
-        const settingsData = await Settings.findAll();
-        const settings = {};
-        settingsData.forEach(s => {
-            settings[s.key] = s.value;
-        });
+        const settings = await getSettings();
 
         res.render('pages/references', {
             layout: 'pages/partials/layout',  // ✅ Layout kullan

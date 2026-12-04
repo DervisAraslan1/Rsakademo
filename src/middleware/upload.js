@@ -1,119 +1,108 @@
-// src/middleware/upload.js - File upload middleware
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-// Upload klasörlerini oluştur
+// PKG ile paketlenmişse dosyalar çalıştırılabilir dosyanın yanındaki public/uploads'a yazılır
+const isPackaged = typeof process.pkg !== 'undefined';
+
+const getUploadsRoot = () => (isPackaged
+    ? path.join(path.dirname(process.execPath), 'public', 'uploads')
+    : path.join(__dirname, '..', '..', 'public', 'uploads'));
+
 const ensureDirectoryExists = (dirPath) => {
     if (!fs.existsSync(dirPath)) {
         fs.mkdirSync(dirPath, { recursive: true });
     }
 };
 
-// Storage configuration
+// Alan adına göre alt klasör
+const folderFor = (req, file) => {
+    const f = file.fieldname;
+    if (f.startsWith('site_') || f.startsWith('default_') || f.startsWith('home_') || f.startsWith('about_') || f === 'catalog_pdf') return 'settings';
+    if (f === 'images' || f.includes('product')) return 'products';
+    if (f.includes('slider') || (f === 'image' && req.path.includes('sliders'))) return 'sliders';
+    if (f === 'image' && req.path.includes('categories')) return 'categories';
+    if (f === 'image' && req.path.includes('references')) return 'references';
+    if (f === 'image' && req.path.includes('blogs')) return 'blogs';
+    return 'misc';
+};
+
 const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        let uploadPath = 'public/uploads/';
-
-        // Field name'e göre klasör belirle
-        if (file.fieldname.includes('site_') ||
-            file.fieldname.includes('default_') ||
-            file.fieldname.includes('home_') ||
-            file.fieldname.includes('about_') ||
-            file.fieldname === 'catalog_pdf') {
-            uploadPath += 'settings/';
-        } else if (file.fieldname === 'images' || file.fieldname.includes('product')) {
-            uploadPath += 'products/';
-        } else if (file.fieldname === 'image' && req.path.includes('categories')) {
-            uploadPath += 'categories/';
-        } else if (file.fieldname === 'image' && req.path.includes('references')) {
-            uploadPath += 'references/';
-        } else if (file.fieldname === 'image' && req.path.includes('blogs')) {
-            uploadPath += 'blogs/';
-        } else if (file.fieldname.includes('slider')) {
-            uploadPath += 'sliders/';
-        } else {
-            uploadPath += 'misc/';
-        }
-
+    destination: (req, file, cb) => {
+        const uploadPath = path.join(getUploadsRoot(), folderFor(req, file));
         ensureDirectoryExists(uploadPath);
         cb(null, uploadPath);
     },
-    filename: function (req, file, cb) {
-        // Unique filename oluştur
+    filename: (req, file, cb) => {
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
         const ext = path.extname(file.originalname).toLowerCase();
-        cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+        cb(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
     }
 });
 
-// File filter - PDF desteği eklendi
+// SVG kabul edilmiyor: içine JavaScript gömülebilir ve açıldığında çalışır
+const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.ico'];
+const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/x-icon', 'image/vnd.microsoft.icon'];
+
 const fileFilter = (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
 
-    // PDF dosyası kontrolü
     if (file.fieldname === 'catalog_pdf') {
-        if (ext === '.pdf' && file.mimetype === 'application/pdf') {
-            return cb(null, true);
-        } else {
-            return cb(new Error('Katalog için sadece PDF dosyaları yüklenebilir!'), false);
-        }
+        return ext === '.pdf' && file.mimetype === 'application/pdf'
+            ? cb(null, true)
+            : cb(new Error('Katalog için sadece PDF dosyaları yüklenebilir!'), false);
     }
 
-    // Resim dosyası kontrolü
-    const allowedImageTypes = /jpeg|jpg|png|gif|webp|svg|ico/;
-    const isValidImage = allowedImageTypes.test(ext);
-    const isValidMimetype = allowedImageTypes.test(file.mimetype) ||
-        file.mimetype === 'image/svg+xml' ||
-        file.mimetype === 'image/x-icon';
-
-    if (isValidImage && isValidMimetype) {
+    if (IMAGE_EXTS.includes(ext) && IMAGE_MIMES.includes(file.mimetype)) {
         return cb(null, true);
-    } else {
-        cb(new Error('Sadece resim dosyaları yüklenebilir!'), false);
     }
+    cb(new Error('Sadece resim dosyaları yüklenebilir (JPG, PNG, GIF, WEBP, ICO)!'), false);
 };
 
-// Multer config - PDF için daha büyük limit
 const upload = multer({
-    storage: storage,
+    storage,
     limits: {
-        fileSize: (req, file, cb) => {
-            // PDF için 100MB, diğerleri için 10MB
-            if (file && file.fieldname === 'catalog_pdf') {
-                return 100 * 1024 * 1024; // 100MB
-            }
-            return 10 * 1024 * 1024; // 10MB
-        },
+        // Katalog PDF'i büyük olabiliyor (mevcut olan 56 MB); multer alan başına ayrı sınır desteklemiyor
+        fileSize: 100 * 1024 * 1024,
         files: 10
     },
-    fileFilter: fileFilter
+    fileFilter
 });
 
-// Error handler
+// Yükleme hatasında hata sayfası yerine geldiği forma uyarıyla dön
 const handleUploadError = (err, req, res, next) => {
-    if (err instanceof multer.MulterError) {
-        if (err.code === 'LIMIT_FILE_SIZE') {
-            const isPDF = err.field === 'catalog_pdf';
-            return res.redirect(`/admin/settings?error=${isPDF ? 'pdf_size' : 'file_size'}`);
-        }
-        if (err.code === 'LIMIT_FILE_COUNT') {
-            return res.redirect('/admin/settings?error=file_count');
-        }
+    if (!(err instanceof multer.MulterError) && !/yüklenebilir/.test(err?.message || '')) {
+        return next(err);
     }
+    let code = 'upload';
+    if (err.code === 'LIMIT_FILE_SIZE') code = 'file_size';
+    else if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') code = 'file_count';
+    else if (/PDF/.test(err.message)) code = 'invalid_pdf';
+    else if (/resim/i.test(err.message)) code = 'invalid_image';
 
-    if (err.message === 'Katalog için sadece PDF dosyaları yüklenebilir!') {
-        return res.redirect('/admin/settings?error=invalid_pdf');
-    }
+    // Sadece kendi sitemizdeki admin sayfasına geri dön
+    let back = '/admin';
+    try {
+        const ref = new URL(req.get('Referer') || '', `http://${req.get('host')}`);
+        if (ref.host === req.get('host') && ref.pathname.startsWith('/admin')) back = ref.pathname;
+    } catch (e) { /* geçersiz Referer */ }
+    res.redirect(`${back}?error=${code}`);
+};
 
-    if (err.message === 'Sadece resim dosyaları yüklenebilir!') {
-        return res.redirect('/admin/settings?error=invalid_image');
-    }
 
-    next(err);
+// Yüklenmiş bir dosyayı public yolundan ('/uploads/...') güvenle sil; uploads dışına çıkamaz
+const removeUploadedFile = (publicPath) => {
+    if (typeof publicPath !== 'string' || !publicPath.startsWith('/uploads/')) return;
+    const root = getUploadsRoot();
+    const full = path.resolve(root, '.' + publicPath.slice('/uploads'.length));
+    if (!full.startsWith(root + path.sep)) return;
+    try { if (fs.existsSync(full)) fs.unlinkSync(full); }
+    catch (e) { console.error('Dosya silinemedi:', publicPath, e.message); }
 };
 
 module.exports = {
     uploadMiddleware: upload,
-    handleUploadError
+    removeUploadedFile,
+    handleUploadError,
+    getUploadsRoot
 };

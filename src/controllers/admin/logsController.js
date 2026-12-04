@@ -2,11 +2,12 @@
 const { Logs } = require('../../models');
 const { Op } = require('sequelize');
 
+const { toPage } = require('../../utils/paging');
 const adminLogsController = {
     // Log listesi
     index: async (req, res) => {
         try {
-            const page = parseInt(req.query.page) || 1;
+            const page = toPage(req.query.page, 1);
             const limit = 50;
             const offset = (page - 1) * limit;
             const filter = req.query.filter || 'all';

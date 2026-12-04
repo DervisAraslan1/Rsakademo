@@ -1,5 +1,7 @@
 // src/controllers/admin/settingsController.js
 const { Settings, Logs } = require('../../models');
+const { getSettings, clearSettingsCache } = require('../../utils/settings');
+const { removeUploadedFile } = require('../../middleware/upload');
 const path = require('path');
 const fs = require('fs');
 
@@ -8,13 +10,7 @@ const adminSettingsController = {
     index: async (req, res) => {
         try {
             // Tüm ayarları çek
-            const settingsArray = await Settings.findAll();
-
-            // Ayarları key-value objesine çevir
-            const settings = {};
-            settingsArray.forEach(setting => {
-                settings[setting.key] = setting.value;
-            });
+            const settings = await getSettings();
 
             // Success/error mesajları
             let success = null;
@@ -118,10 +114,7 @@ const adminSettingsController = {
                     const logoPath = `/uploads/settings/${req.files.site_logo[0].filename}`;
                     const oldLogo = await Settings.findOne({ where: { key: 'site_logo' } });
                     if (oldLogo && oldLogo.value) {
-                        const oldLogoPath = path.join(__dirname, '../../public', oldLogo.value);
-                        if (fs.existsSync(oldLogoPath)) {
-                            fs.unlinkSync(oldLogoPath);
-                        }
+                        removeUploadedFile(oldLogo.value);
                     }
                     await Settings.upsert({
                         key: 'site_logo',
@@ -134,10 +127,7 @@ const adminSettingsController = {
                     const faviconPath = `/uploads/settings/${req.files.site_favicon[0].filename}`;
                     const oldFavicon = await Settings.findOne({ where: { key: 'site_favicon' } });
                     if (oldFavicon && oldFavicon.value) {
-                        const oldFaviconPath = path.join(__dirname, '../../public', oldFavicon.value);
-                        if (fs.existsSync(oldFaviconPath)) {
-                            fs.unlinkSync(oldFaviconPath);
-                        }
+                        removeUploadedFile(oldFavicon.value);
                     }
                     await Settings.upsert({
                         key: 'site_favicon',
@@ -150,10 +140,7 @@ const adminSettingsController = {
                     const imagePath = `/uploads/settings/${req.files.default_product_image[0].filename}`;
                     const oldImage = await Settings.findOne({ where: { key: 'default_product_image' } });
                     if (oldImage && oldImage.value) {
-                        const oldImagePath = path.join(__dirname, '../../public', oldImage.value);
-                        if (fs.existsSync(oldImagePath)) {
-                            fs.unlinkSync(oldImagePath);
-                        }
+                        removeUploadedFile(oldImage.value);
                     }
                     await Settings.upsert({
                         key: 'default_product_image',
@@ -166,10 +153,7 @@ const adminSettingsController = {
                     const bgPath = `/uploads/settings/${req.files.home_background[0].filename}`;
                     const oldBg = await Settings.findOne({ where: { key: 'home_background' } });
                     if (oldBg && oldBg.value) {
-                        const oldBgPath = path.join(__dirname, '../../public', oldBg.value);
-                        if (fs.existsSync(oldBgPath)) {
-                            fs.unlinkSync(oldBgPath);
-                        }
+                        removeUploadedFile(oldBg.value);
                     }
                     await Settings.upsert({
                         key: 'home_background',
@@ -182,10 +166,7 @@ const adminSettingsController = {
                     const aboutImagePath = `/uploads/settings/${req.files.about_image[0].filename}`;
                     const oldAboutImage = await Settings.findOne({ where: { key: 'about_image' } });
                     if (oldAboutImage && oldAboutImage.value) {
-                        const oldAboutImagePath = path.join(__dirname, '../../public', oldAboutImage.value);
-                        if (fs.existsSync(oldAboutImagePath)) {
-                            fs.unlinkSync(oldAboutImagePath);
-                        }
+                        removeUploadedFile(oldAboutImage.value);
                     }
                     await Settings.upsert({
                         key: 'about_image',
@@ -198,10 +179,7 @@ const adminSettingsController = {
                     const pdfPath = `/uploads/settings/${req.files.catalog_pdf[0].filename}`;
                     const oldPdf = await Settings.findOne({ where: { key: 'catalog_pdf' } });
                     if (oldPdf && oldPdf.value) {
-                        const oldPdfPath = path.join(__dirname, '../../public', oldPdf.value);
-                        if (fs.existsSync(oldPdfPath)) {
-                            fs.unlinkSync(oldPdfPath);
-                        }
+                        removeUploadedFile(oldPdf.value);
                     }
                     await Settings.upsert({
                         key: 'catalog_pdf',
@@ -213,6 +191,7 @@ const adminSettingsController = {
             // Log kaydı
             await Logs.logAction(Logs.ACTIONS.UPDATE, 'settings', null, null, settingsToUpdate, req);
 
+            clearSettingsCache();
             res.redirect('/admin/settings?success=' + encodeURIComponent('Ayarlar başarıyla güncellendi!'));
 
         } catch (error) {

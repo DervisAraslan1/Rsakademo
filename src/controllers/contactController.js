@@ -1,5 +1,6 @@
 const { Contact, Settings, Category } = require('../models');
 
+const { getSettings } = require('../utils/settings');
 const contactController = {
     // İletişim sayfası
     index: async (req, res) => {
@@ -23,11 +24,7 @@ const contactController = {
             });
 
             // Settings
-            const settingsData = await Settings.findAll();
-            const settings = {};
-            settingsData.forEach(s => {
-                settings[s.key] = s.value;
-            });
+            const settings = await getSettings();
 
             res.render('pages/contact', {
                 title: settings.site_name || 'RSAKA',
@@ -47,9 +44,9 @@ const contactController = {
 
     submit: async (req, res) => {
         try {
-            const { name, email, phone, subject, message } = req.body;
-
-            console.log('📝 Contact form data:', { name, email, phone, subject, message });
+            const str = v => (typeof v === 'string' ? v.trim() : '');
+            const name = str(req.body.name), email = str(req.body.email), phone = str(req.body.phone);
+            const subject = str(req.body.subject), message = str(req.body.message);
 
             if (!name || !email || !subject || !message) {
                 return res.status(400).json({
@@ -58,11 +55,17 @@ const contactController = {
                 });
             }
 
-            const ip = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+            if (name.length > 100 || email.length > 150 || phone.length > 30 || subject.length > 200 || message.length > 5000
+                || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Lütfen alanları kontrol edin (geçerli e-posta, makul uzunluk)'
+                });
+            }
 
-            console.log('💾 Saving to database...');
+            const ip = req.ip;
 
-            const contact = await Contact.create({
+            await Contact.create({
                 name,
                 email,
                 phone: phone || null,
@@ -72,17 +75,13 @@ const contactController = {
                 status: 'new'
             });
 
-            console.log('✅ Contact saved successfully! ID:', contact.id);
-
             res.json({
                 success: true,
                 message: 'Mesajınız başarıyla gönderildi. En kısa sürede size dönüş yapacağız.'
             });
 
         } catch (error) {
-            console.error('❌ Contact submit error:', error);
-            console.error('Error details:', error.message);
-            console.error('Stack:', error.stack);
+            console.error('Contact submit error:', error);
 
             res.status(500).json({
                 success: false,

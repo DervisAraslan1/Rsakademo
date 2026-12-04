@@ -1,35 +1,28 @@
 const express = require('express');
 const router = express.Router();
 const productController = require('../controllers/productController');
+const { apiLimiter } = require('../middleware/rateLimiter');
 
-// Tüm ürünler - normal sayfa yüklemesi
+// Favoriler (slug çakışmaması için EN ÜSTTE olmalı)
+router.post('/favorites/add', productController.addToFavorites);
+router.post('/favorites/remove', productController.removeFromFavorites);
+
+// Tüm ürünler
 router.get('/', productController.index);
 
-// AJAX ile lazy loading endpoint
-router.get('/api/load-more', productController.loadMore);
-router.post('/api/by-ids', productController.getByIds);
+// ID listesiyle ürün getir
+router.post('/api/by-ids', apiLimiter, productController.getByIds);
 
-// Kategori sayfası
-router.get('/category/:categorySlug', productController.category);
-
-// AJAX - kategori için lazy loading
-router.get('/api/category/:categorySlug/load-more', productController.categoryLoadMore);
+// Hızlı görünüm
+router.get('/api/quick-view/:productId', apiLimiter, productController.quickView);
 
 // Arama
 router.get('/search', productController.search);
 
-// AJAX - arama için lazy loading
-router.get('/api/search/load-more', productController.searchLoadMore);
-
+// Kategori sayfası
+router.get('/category/:categorySlug', productController.category);
 
 // Ürün detayı (en sonda olmalı)
 router.get('/:slug', productController.show);
-
-// Favoriler (LocalStorage bazlı)
-router.post('/favorites/add', productController.addToFavorites);
-router.post('/favorites/remove', productController.removeFromFavorites);
-
-// Hızlı görünüm
-router.get('/api/quick-view/:productId', productController.quickView);
 
 module.exports = router;

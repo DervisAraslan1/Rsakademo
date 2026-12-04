@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>
-    <%= settings?.site_name || 'Mobilya Dünyası' %> Admin Paneli
+    <%= settings?.site_name || 'MCC Exclusive' %> Admin Paneli
   </title>
   <link rel="icon" type="image/png" href="<%= settings?.site_favicon || '/favicon.ico' %>">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -627,7 +627,7 @@
       <div class="admin-logo">
         <i class="fas fa-couch"></i>
         <h1>
-          <%= settings?.site_name || 'Mobilya Dünyası' %> Admin Paneli
+          <%= settings?.site_name || 'MCC Exclusive' %> Admin Paneli
         </h1>
       </div>
       <div class="admin-nav">
@@ -635,6 +635,12 @@
           <i class="fas fa-user-circle"></i>
           Hoş geldin, <%= typeof admin !=='undefined' && admin ? admin.username : 'Admin' %>!
         </span>
+        <% if (typeof admin !== 'undefined' && admin) { %>
+        <a href="#" class="nav-btn" data-bs-toggle="modal" data-bs-target="#passwordModal" title="Şifre değiştir">
+          <i class="fas fa-key"></i>
+          Şifre
+        </a>
+        <% } %>
         <a href="/admin/logout" class="nav-btn btn-danger">
           <i class="fas fa-sign-out-alt"></i>
           Çıkış
@@ -706,6 +712,13 @@
               <span style="background: var(--mahogany); color: white; font-size: 9px; padding: 2px 6px; border-radius: 10px; margin-left: 5px;">SÜPER ADMİN</span>
             </a>
           </li>
+          <li>
+            <a href="/admin/backups" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'backups') ? 'active' : '' %>">
+              <i class="fas fa-database"></i>
+              Yedekleme
+              <span style="background: var(--mahogany); color: white; font-size: 9px; padding: 2px 6px; border-radius: 10px; margin-left: 5px;">SÜPER ADMİN</span>
+            </a>
+          </li>
           <% } %>
         </ul>
       </aside>
@@ -746,6 +759,13 @@
       if ($('.furniture-table').length) {
         $('.furniture-table').DataTable({
           responsive: true,
+          // data-src'li görselleri sadece ekrandaki sayfa için yükle
+          drawCallback: function () {
+            this.api().rows({ page: 'current' }).nodes().to$().find('img[data-src]').each(function () {
+              this.src = this.getAttribute('data-src');
+              this.removeAttribute('data-src');
+            });
+          },
           pageLength: 10,
           language: {
             "sProcessing": "İşleniyor...",
@@ -790,10 +810,119 @@
 
       // Auto-hide alerts
       setTimeout(function() {
-        $('.alert').fadeOut('slow');
+        // Pencerelerin (ör. şifre) içindeki uyarılar kalsın
+        $('.alert').not('.modal .alert').fadeOut('slow');
       }, 5000);
     });
   </script>
+  <% if (typeof admin !== 'undefined' && admin) {
+       const askPassword = admin.weakPassword && !admin.passwordPromptDismissed;
+       const fresh = admin.authAt && (Date.now() - admin.authAt < 10 * 60 * 1000); %>
+  <!-- Şifre penceresi: zayıf şifreyle girişte kendiliğinden açılır; üst menüdeki "Şifre" ile her zaman açılabilir -->
+  <div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordModalTitle" aria-hidden="true"
+       data-auto-open="<%= askPassword ? '1' : '0' %>" <%= askPassword ? 'data-bs-backdrop=static data-bs-keyboard=false' : '' %>>
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 14px; border: 2px solid rgba(139, 69, 19, 0.2);">
+        <div class="modal-header" style="background: rgba(247, 243, 233, 0.8);">
+          <h5 class="modal-title" id="passwordModalTitle" style="color: var(--oak-brown); font-weight: 700;">
+            <i class="fas fa-key"></i> <%= askPassword ? 'Şifrenizi ne yapalım?' : 'Şifre değiştir' %>
+          </h5>
+          <% if (!askPassword) { %><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button><% } %>
+        </div>
+        <form id="passwordForm" novalidate>
+          <div class="modal-body">
+            <% if (askPassword) { %>
+            <div class="alert alert-warning py-2" style="font-size: 14px;">
+              <i class="fas fa-exclamation-triangle"></i>
+              <strong><%= admin.username %></strong> hesabının şifresi zayıf ve kolay tahmin edilebilir. Şimdi değiştirmenizi öneririz.
+            </div>
+            <% } %>
+            <% if (!fresh) { %>
+            <div class="mb-3">
+              <label class="form-label" for="current_password" style="font-weight: 600; color: var(--walnut);">Mevcut şifre</label>
+              <input type="password" class="form-control" id="current_password" name="current_password" autocomplete="current-password">
+              <div class="invalid-feedback"></div>
+            </div>
+            <% } %>
+            <div class="mb-3">
+              <label class="form-label" for="new_password" style="font-weight: 600; color: var(--walnut);">Yeni şifre</label>
+              <input type="password" class="form-control" id="new_password" name="new_password" autocomplete="new-password" minlength="10">
+              <div class="form-text">En az 10 karakter; harf ve rakam içermeli, kullanıcı adını içermemeli.</div>
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="mb-1">
+              <label class="form-label" for="new_password_repeat" style="font-weight: 600; color: var(--walnut);">Yeni şifre (tekrar)</label>
+              <input type="password" class="form-control" id="new_password_repeat" name="new_password_repeat" autocomplete="new-password">
+              <div class="invalid-feedback"></div>
+            </div>
+            <div class="alert alert-danger py-2 mt-3 d-none" id="passwordError"></div>
+            <div class="alert alert-success py-2 mt-3 d-none" id="passwordSuccess"></div>
+          </div>
+          <div class="modal-footer">
+            <% if (askPassword) { %>
+            <button type="button" class="btn btn-outline-secondary" id="passwordLater">Şimdilik kalsın</button>
+            <% } else { %>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+            <% } %>
+            <button type="submit" class="btn-furniture btn-primary-furniture" id="passwordSubmit">
+              <i class="fas fa-save"></i> Şifremi değiştir
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById('passwordModal');
+      if (!el || !window.bootstrap) return;
+      var modal = bootstrap.Modal.getOrCreateInstance(el);
+      var form = document.getElementById('passwordForm');
+      var errBox = document.getElementById('passwordError');
+      var okBox = document.getElementById('passwordSuccess');
+      if (el.dataset.autoOpen === '1') modal.show();
+
+      function post(url, data) {
+        return fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          body: JSON.stringify(data || {})
+        }).then(function (r) { return r.json().catch(function () { return { success: false, message: 'Sunucu hatası' }; }); });
+      }
+
+      var later = document.getElementById('passwordLater');
+      if (later) later.addEventListener('click', function () {
+        post('/admin/account/password/dismiss').finally(function () { modal.hide(); });
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errBox.classList.add('d-none'); okBox.classList.add('d-none');
+        form.querySelectorAll('.is-invalid').forEach(function (i) { i.classList.remove('is-invalid'); });
+        var data = {};
+        new FormData(form).forEach(function (v, k) { data[k] = v; });
+        var btn = document.getElementById('passwordSubmit');
+        btn.disabled = true;
+        post('/admin/account/password', data).then(function (res) {
+          if (res.success) {
+            okBox.textContent = res.message; okBox.classList.remove('d-none');
+            form.reset();
+            setTimeout(function () { location.reload(); }, 1200);
+            return;
+          }
+          var field = res.field && form.querySelector('[name="' + res.field + '"]');
+          if (field) {
+            field.classList.add('is-invalid');
+            field.parentElement.querySelector('.invalid-feedback').textContent = res.message;
+            field.focus();
+          } else {
+            errBox.textContent = res.message || 'Bir hata oluştu'; errBox.classList.remove('d-none');
+          }
+        }).finally(function () { btn.disabled = false; });
+      });
+    })();
+  </script>
+  <% } %>
 </body>
 
 </html>

@@ -1,13 +1,15 @@
 // src/controllers/blogController.js
 const { Blog, Category, Settings, sequelize } = require('../models');
+const { getSettings } = require('../utils/settings');
 const { Op } = require('sequelize');
 
+const { toPage } = require('../utils/paging');
 const blogController = {
     // Blog listesi - ilk yükleme
     index: async (req, res) => {
         try {
             const limit = 12;
-            const page = parseInt(req.query.page) || 1;
+            const page = toPage(req.query.page, 1);
             const offset = (page - 1) * limit;
 
             const { count, rows: blogs } = await Blog.findAndCountAll({
@@ -40,11 +42,7 @@ const blogController = {
             });
 
             // Settings
-            const settingsData = await Settings.findAll();
-            const settings = {};
-            settingsData.forEach(setting => {
-                settings[setting.key] = setting.value;
-            });
+            const settings = await getSettings();
 
             const totalPages = Math.ceil(count / limit);
 
@@ -73,7 +71,7 @@ const blogController = {
     // AJAX - Daha fazla blog yükle
     loadMore: async (req, res) => {
         try {
-            const page = parseInt(req.query.page) || 2;
+            const page = toPage(req.query.page, 2);
             const limit = 12;
             const offset = (page - 1) * limit;
 
@@ -151,11 +149,7 @@ const blogController = {
             });
 
             // Settings
-            const settingsData = await Settings.findAll();
-            const settings = {};
-            settingsData.forEach(s => {
-                settings[s.key] = s.value;
-            });
+            const settings = await getSettings();
 
             // Son bloglar (sidebar için)
             const recentBlogs = await Blog.findAll({

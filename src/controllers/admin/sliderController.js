@@ -1,5 +1,6 @@
 // src/controllers/admin/sliderController.js
 const { Slider, Logs } = require('../../models');
+const { removeUploadedFile } = require('../../middleware/upload');
 const path = require('path');
 const fs = require('fs');
 
@@ -158,10 +159,7 @@ const adminSliderController = {
             if (req.file) {
                 // Eski resmi sil
                 if (slider.image) {
-                    const oldImagePath = path.join(__dirname, '../../public', slider.image);
-                    if (fs.existsSync(oldImagePath)) {
-                        fs.unlinkSync(oldImagePath);
-                    }
+                    removeUploadedFile(slider.image);
                 }
                 image = `/uploads/sliders/${req.file.filename}`;
             }

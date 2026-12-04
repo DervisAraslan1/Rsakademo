@@ -10,7 +10,8 @@
     "stop": "pkill -f \"node app.js\" || pkill -f \"nodemon app.js\"",
     "restart": "npm run stop && npm run start",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build:linux": "pkg . --targets node18-linux-x64 --output mobilya-app-linux"
+    "build:linux": "pkg . --targets node22-linux-x64 --output dist/mcc-linux",
+    "build:win": "pkg . --targets node22-win-x64 --output dist/mcc-win.exe"
   },
   "pkg": {
     "assets": [
@@ -18,8 +19,9 @@
     ],
     "scripts": "src/**/*.js",
     "targets": [
-      "node18-linux-x64"
-    ]
+      "node22-linux-x64"
+    ],
+    "outputPath": "dist"
   },
   "keywords": [
     "mobilya",
@@ -32,7 +34,6 @@
   "author": "Delation Bilişim",
   "license": "MIT",
   "dependencies": {
-    "bcrypt": "^6.0.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
@@ -41,27 +42,20 @@
     "express-ejs-layouts": "^2.5.1",
     "express-rate-limit": "^7.1.5",
     "express-session": "^1.17.3",
-    "express-validator": "^7.0.1",
     "helmet": "^7.1.0",
-    "jsonwebtoken": "^9.0.2",
-    "lodash": "^4.17.21",
-    "moment": "^2.29.4",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
     "mysql2": "^3.6.5",
-    "nodemailer": "^6.9.7",
-    "sequelize": "^6.35.0",
-    "sharp": "^0.33.0",
-    "slugify": "^1.6.6"
+    "sequelize": "^6.35.0"
   },
   "devDependencies": {
     "@types/node": "^20.10.4",
+    "@yao-pkg/pkg": "^6.26.1",
     "eslint": "^8.55.0",
     "nodemon": "^3.0.2",
     "prettier": "^3.1.0"
   },
   "engines": {
-    "node": ">=18.0.0",
-    "npm": ">=9.0.0"
+    "node": ">=22.0.0"
   }
 }

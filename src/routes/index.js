@@ -5,6 +5,7 @@ const indexController = require('../controllers/indexController');
 const contactController = require('../controllers/contactController');
 const referenceController = require('../controllers/referenceController');
 const blogRoutes = require('./blog');
+const { contactLimiter } = require('../middleware/rateLimiter');
 
 // Ana sayfa
 router.get('/', indexController.home);
@@ -18,7 +19,7 @@ router.get('/references', referenceController.index);
 
 // İletişim
 router.get('/contact', contactController.index);
-router.post('/contact', contactController.submit);
+router.post('/contact', contactLimiter, contactController.submit);
 
 // Sitemap ve robots.txt
 router.get('/sitemap.xml', indexController.sitemap);

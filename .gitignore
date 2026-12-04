@@ -134,3 +134,15 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Yerel yedek dosyaları (sadece kökteki klasör; views/admin/backups kod)
+/backups/
+
+# Yüklenen görseller veri, kod değil (sunucuda ayrı klasörde ve yedekte duruyor)
+/public/uploads/
+
+# Derlenmiş çıktılar
+/dist/
+/mobilya-app*
+/mcc
+/mcc2

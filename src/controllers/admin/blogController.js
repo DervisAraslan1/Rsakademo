@@ -1,14 +1,17 @@
 // src/controllers/admin/blogController.js
 const path = require('path');
+const { makeSlug } = require('../../utils/slug');
+const { removeUploadedFile } = require('../../middleware/upload');
 const fs = require('fs');
 const { Blog, Logs } = require('../../models');
 const { Op } = require('sequelize');
 
+const { toPage } = require('../../utils/paging');
 const adminBlogController = {
     // Blog listesi
     index: async (req, res) => {
         try {
-            const page = parseInt(req.query.page) || 1;
+            const page = toPage(req.query.page, 1);
             const limit = 20;
             const offset = (page - 1) * limit;
             const search = req.query.search || '';
@@ -103,26 +106,17 @@ const adminBlogController = {
             const { title, short_description, content, author, active, published_at } = req.body;
 
             // Slug oluştur
-            let slug = title.toLowerCase()
-                .replace(/ş/g, 's')
-                .replace(/ğ/g, 'g')
-                .replace(/ü/g, 'u')
-                .replace(/ö/g, 'o')
-                .replace(/ı/g, 'i')
-                .replace(/ç/g, 'c')
-                .replace(/[^a-z0-9]/g, '-')
-                .replace(/-+/g, '-')
-                .replace(/^-|-$/g, '');
+            let slug = makeSlug(title);
 
             // Slug kontrolü
             const existingBlog = await Blog.findOne({
-                where: { slug: slug, visible: 1 }
+                where: { slug: slug }
             });
 
             if (existingBlog) {
                 let counter = 2;
                 let tempSlug = `${slug}-${counter}`;
-                while (await Blog.findOne({ where: { slug: tempSlug, visible: 1 } })) {
+                while (await Blog.findOne({ where: { slug: tempSlug } })) {
                     counter++;
                     tempSlug = `${slug}-${counter}`;
                 }
@@ -197,22 +191,12 @@ const adminBlogController = {
             const oldValues = blog.toJSON();
 
             // Slug güncelle
-            let slug = title.toLowerCase()
-                .replace(/ş/g, 's')
-                .replace(/ğ/g, 'g')
-                .replace(/ü/g, 'u')
-                .replace(/ö/g, 'o')
-                .replace(/ı/g, 'i')
-                .replace(/ç/g, 'c')
-                .replace(/[^a-z0-9]/g, '-')
-                .replace(/-+/g, '-')
-                .replace(/^-|-$/g, '');
+            let slug = makeSlug(title);
 
             // Slug kontrolü
             const existingBlog = await Blog.findOne({
                 where: {
                     slug: slug,
-                    visible: 1,
                     id: { [Op.ne]: blogId }
                 }
             });
@@ -223,7 +207,6 @@ const adminBlogController = {
                 while (await Blog.findOne({
                     where: {
                         slug: tempSlug,
-                        visible: 1,
                         id: { [Op.ne]: blogId }
                     }
                 })) {
@@ -238,10 +221,7 @@ const adminBlogController = {
             if (req.file) {
                 // Eski görseli sil
                 if (blog.image) {
-                    const oldImagePath = path.join(__dirname, '../../public', blog.image);
-                    if (fs.existsSync(oldImagePath)) {
-                        fs.unlinkSync(oldImagePath);
-                    }
+                    removeUploadedFile(blog.image);
                 }
                 image = `/uploads/blogs/${req.file.filename}`;
             }

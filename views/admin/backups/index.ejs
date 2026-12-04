@@ -1,0 +1,206 @@
+<%
+  const card = 'border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;';
+  const body = 'background: rgba(247, 243, 233, 0.5);';
+  const h5 = 'color: var(--oak-brown); margin-bottom: 16px;';
+  const input = 'border: 2px solid rgba(139, 69, 19, 0.2); border-radius: 8px;';
+  const label = 'font-weight: 600; color: var(--walnut);';
+  const statusText = { ok: 'Başarılı', warning: 'Kısmen', error: 'Hata', skip: 'Değişiklik yok' };
+  const statusColor = { ok: '#28a745', warning: '#e0a800', error: '#dc3545', skip: '#6c757d' };
+%>
+<% if (running) { %><meta http-equiv="refresh" content="5"><% } %>
+
+<div class="content-header">
+  <h2 class="content-title">
+    <i class="fas fa-database"></i>
+    Yedekleme
+  </h2>
+  <form action="/admin/backups/run" method="POST">
+    <button type="submit" class="btn-furniture btn-primary-furniture" <%= running ? 'disabled' : '' %>>
+      <% if (running) { %><i class="fas fa-spinner fa-spin"></i> Yedek alınıyor...<% } else { %><i class="fas fa-download"></i> Şimdi Yedek Al<% } %>
+    </button>
+  </form>
+</div>
+
+<% if (success) { %><div class="alert alert-success"><%= success %></div><% } %>
+<% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+<div class="row">
+  <div class="col-lg-6">
+    <!-- Otomatik yedek -->
+    <div class="card mb-4" style="<%= card %>">
+      <div class="card-body" style="<%= body %>">
+        <h5 class="card-title" style="<%= h5 %>"><i class="fas fa-clock"></i> Otomatik Yedek</h5>
+        <form action="/admin/backups/schedule" method="POST">
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="auto_enabled" name="auto_enabled" <%= cfg.auto_enabled === 'true' ? 'checked' : '' %>>
+            <label class="form-check-label" for="auto_enabled" style="<%= label %>">Her gün otomatik yedek al</label>
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
+              <label class="form-label" style="<%= label %>">Saat (Türkiye)</label>
+              <select name="hour" class="form-select" style="<%= input %>">
+                <% for (let h = 0; h < 24; h++) { %>
+                <option value="<%= h %>" <%= String(h) === String(cfg.hour) ? 'selected' : '' %>><%= String(h).padStart(2, '0') %>:00</option>
+                <% } %>
+              </select>
+            </div>
+            <div class="col-6 mb-3">
+              <label class="form-label" style="<%= label %>">Saklanacak yedek sayısı</label>
+              <input type="number" name="keep" min="1" max="365" value="<%= cfg.keep %>" class="form-control" style="<%= input %>">
+            </div>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="include_uploads" name="include_uploads" <%= cfg.include_uploads === 'true' ? 'checked' : '' %>>
+            <label class="form-check-label" for="include_uploads">Görselleri de Drive'a kopyala (sadece yeni eklenenler gönderilir)</label>
+          </div>
+          <small class="text-muted d-block mb-3">
+            Otomatik yedekte veritabanı değişmediyse yeni dosya oluşturulmaz ve mesaj gönderilmez.
+            "Şimdi Yedek Al" her zaman yeni dosya oluşturur.
+          </small>
+          <button type="submit" class="btn-furniture btn-primary-furniture"><i class="fas fa-save"></i> Kaydet</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Telegram -->
+    <div class="card mb-4" style="<%= card %>">
+      <div class="card-body" style="<%= body %>">
+        <h5 class="card-title" style="<%= h5 %>">
+          <i class="fab fa-telegram"></i> Telegram Bildirimi
+          <% if (cfg.tg_ready) { %><span class="badge bg-success ms-2">Aktif</span><% } else { %><span class="badge bg-secondary ms-2">Kapalı</span><% } %>
+        </h5>
+        <small class="text-muted d-block mb-3">
+          Bilgiler boşsa bot hiç kullanılmaz. Bot açmak için Telegram'da <strong>@BotFather</strong>'a <code>/newbot</code> yazın, verdiği anahtarı buraya girin.
+          Sonra kendi botunuza bir mesaj (ör. <code>/start</code>) yazıp "Sohbeti bul"a basın.
+        </small>
+        <form action="/admin/backups/telegram" method="POST">
+          <div class="mb-3">
+            <label class="form-label" style="<%= label %>">Bot anahtarı (API key)</label>
+            <input type="password" name="tg_token" autocomplete="off" class="form-control" style="<%= input %>"
+                   placeholder="<%= cfg.tg_token_set ? 'Kayıtlı — değiştirmek için yenisini yazın' : '123456789:ABC...' %>">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" style="<%= label %>">Sohbet kimliği (chat id)</label>
+            <input type="text" name="tg_chat" value="<%= cfg.tg_chat %>" class="form-control" style="<%= input %>" placeholder="Boşsa 'Sohbeti bul' ile doldurun">
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="tg_send_file" name="tg_send_file" <%= cfg.tg_send_file === 'true' ? 'checked' : '' %>>
+            <label class="form-check-label" for="tg_send_file">Veritabanı yedek dosyasını da mesaja ekle (ikinci kopya)</label>
+          </div>
+          <button type="submit" class="btn-furniture btn-primary-furniture"><i class="fas fa-save"></i> Kaydet</button>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <form action="/admin/backups/telegram/find-chat" method="POST"><button class="btn btn-sm btn-outline-secondary" <%= cfg.tg_token_set ? '' : 'disabled' %>><i class="fas fa-search"></i> Sohbeti bul</button></form>
+          <form action="/admin/backups/telegram/test" method="POST"><button class="btn btn-sm btn-outline-primary" <%= cfg.tg_ready ? '' : 'disabled' %>><i class="fas fa-paper-plane"></i> Test mesajı</button></form>
+          <% if (cfg.tg_token_set || cfg.tg_chat) { %>
+          <form action="/admin/backups/telegram/remove" method="POST" onsubmit="return confirm('Telegram bilgileri silinsin mi?')"><button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i> Telegram'ı kaldır</button></form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <!-- Google Drive -->
+    <div class="card mb-4" style="<%= card %>">
+      <div class="card-body" style="<%= body %>">
+        <h5 class="card-title" style="<%= h5 %>">
+          <i class="fab fa-google-drive"></i> Google Drive
+          <% if (cfg.drive_connected) { %><span class="badge bg-success ms-2">Bağlı</span><% } else { %><span class="badge bg-secondary ms-2">Bağlı değil</span><% } %>
+        </h5>
+
+        <% if (cfg.drive_connected) { %>
+          <p class="mb-2">Bağlı hesap: <strong><%= cfg.drive_email || '(e-posta alınamadı)' %></strong></p>
+          <small class="text-muted d-block mb-3">Yedekler bu hesabın Drive'ında <strong>"MCC Exclusive Yedek"</strong> klasörüne gider (veritabani ve uploads alt klasörleri).</small>
+          <form action="/admin/backups/drive/disconnect" method="POST" onsubmit="return confirm('Drive bağlantısı kesilsin mi? Drive\'daki dosyalar silinmez.')">
+            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-unlink"></i> Bağlantıyı kes</button>
+          </form>
+        <% } else { %>
+          <% if (cfg.drive_has_client) { %>
+            <a href="/admin/backups/drive/connect" class="btn-furniture btn-primary-furniture mb-3 d-inline-block"><i class="fab fa-google"></i> Google hesabını bağla</a>
+            <small class="text-muted d-block mb-3">Google'ın giriş ekranı açılır; yedeklerin gideceği hesabı seçip izin verin.</small>
+          <% } %>
+          <details <%= cfg.drive_has_client ? '' : 'open' %>>
+            <summary style="<%= label %> cursor: pointer;">Google uygulama bilgileri (bir kez yapılır)</summary>
+            <ol class="small text-muted mt-2 ps-3">
+              <li><a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>'da bir proje açın, "Google Drive API"yi etkinleştirin.</li>
+              <li>"OAuth izin ekranı"nı <em>Harici</em> olarak oluşturup <strong>yayınlayın</strong> (test modunda bağlantı 7 günde düşer).</li>
+              <li>"Kimlik bilgileri → OAuth istemci kimliği → Web uygulaması" oluşturun, yetkili yönlendirme adresine şunu ekleyin:<br>
+                <code style="user-select: all;"><%= redirectUri %></code></li>
+              <li>Verilen istemci kimliği ve gizli anahtarı aşağıya girin.</li>
+            </ol>
+            <form action="/admin/backups/drive/client" method="POST">
+              <div class="mb-2">
+                <label class="form-label" style="<%= label %>">İstemci kimliği (Client ID)</label>
+                <input type="text" name="drive_client_id" value="<%= cfg.drive_client_id %>" class="form-control" style="<%= input %>" placeholder="....apps.googleusercontent.com">
+              </div>
+              <div class="mb-3">
+                <label class="form-label" style="<%= label %>">İstemci gizli anahtarı (Client secret)</label>
+                <input type="password" name="drive_client_secret" autocomplete="off" class="form-control" style="<%= input %>"
+                       placeholder="<%= cfg.drive_client_secret_set ? 'Kayıtlı — değiştirmek için yenisini yazın' : '' %>">
+              </div>
+              <button type="submit" class="btn-furniture btn-primary-furniture"><i class="fas fa-save"></i> Kaydet</button>
+            </form>
+          </details>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Yerel yedekler -->
+    <div class="card mb-4" style="<%= card %>">
+      <div class="card-body" style="<%= body %>">
+        <h5 class="card-title" style="<%= h5 %>"><i class="fas fa-archive"></i> Sunucudaki Yedekler</h5>
+        <% if (files.length) { %>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Dosya</th><th>Boyut</th><th class="text-end">İşlem</th></tr></thead>
+            <tbody>
+              <% files.forEach(f => { %>
+              <tr>
+                <td><small><%= f.name %></small></td>
+                <td><small><%= fmtSize(f.size) %></small></td>
+                <td class="text-end text-nowrap">
+                  <a href="/admin/backups/files/<%= encodeURIComponent(f.name) %>" class="btn btn-sm btn-outline-primary" title="İndir"><i class="fas fa-download"></i></a>
+                  <form action="/admin/backups/files/<%= encodeURIComponent(f.name) %>/delete" method="POST" style="display:inline" onsubmit="return confirm('Bu yedek silinsin mi?')">
+                    <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="fas fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-muted mb-0">Henüz yedek yok. "Şimdi Yedek Al" ile ilkini oluşturun.</p>
+        <% } %>
+        <small class="text-muted d-block mt-2">Geri yükleme: dosyayı indirip açın, <code>mysql -u KULLANICI -p VERITABANI &lt; dosya.sql</code> ile yükleyin.</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Geçmiş -->
+<div class="card mb-4" style="<%= card %>">
+  <div class="card-body" style="<%= body %>">
+    <h5 class="card-title" style="<%= h5 %>"><i class="fas fa-history"></i> Son Yedeklemeler</h5>
+    <% if (history.length) { %>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Zaman</th><th>Tür</th><th>Durum</th><th>Ayrıntı</th></tr></thead>
+        <tbody>
+          <% history.forEach(h => { %>
+          <tr>
+            <td class="text-nowrap"><small><%= h.at %></small></td>
+            <td><small><%= h.trigger === 'auto' ? 'Otomatik' : 'Elle' %></small></td>
+            <td><span class="badge" style="background: <%= statusColor[h.status] || '#6c757d' %>;"><%= statusText[h.status] || h.status %></span></td>
+            <td><small><%= (h.steps || []).join(' · ') %></small></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } else { %>
+    <p class="text-muted mb-0">Henüz yedekleme yapılmadı.</p>
+    <% } %>
+  </div>
+</div>

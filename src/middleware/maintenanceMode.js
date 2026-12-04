@@ -1,51 +1,28 @@
 // src/middleware/maintenanceMode.js
-const { Settings } = require('../models');
+const { getSettings } = require('../utils/settings');
+
+const STATIC_PREFIXES = ['/uploads', '/css', '/js', '/images'];
 
 const maintenanceMode = async (req, res, next) => {
     try {
-        // Admin sayfaları için kontrol yapma
-        if (req.path.startsWith('/admin')) {
+        // Admin ve statik dosyalar bakım modundan etkilenmez
+        if (req.path.startsWith('/admin') || STATIC_PREFIXES.some(p => req.path.startsWith(p))) {
             return next();
         }
 
-        // Static dosyalar için kontrol yapma
-        if (req.path.startsWith('/uploads') || req.path.startsWith('/css') || req.path.startsWith('/js') || req.path.startsWith('/images')) {
+        const settings = await getSettings();
+        const value = settings.maintenance_mode;
+        const isMaintenanceMode = value === 'true' || value === '1';
+
+        // Süper admin bakım modunda da siteyi görebilir
+        if (!isMaintenanceMode || req.session?.admin?.role === 'super_admin') {
             return next();
         }
 
-        const maintenanceModeSetting = await Settings.getSetting('maintenance_mode', 'false');
-
-        console.log('🔧 Maintenance Mode Check:', {
-            path: req.path,
-            maintenanceMode: maintenanceModeSetting,
-            isAdmin: req.session?.admin?.role
+        return res.status(503).render('pages/maintenance', {
+            title: 'Yapım Aşamasında',
+            settings
         });
-
-        // ✅ Boolean kontrolü - 'true', '1' veya true olabilir
-        const isMaintenanceMode = maintenanceModeSetting === 'true' || maintenanceModeSetting === '1' || maintenanceModeSetting === true;
-
-        if (isMaintenanceMode) {
-            // Süper admin kontrolü
-            if (req.session?.admin?.role === 'super_admin') {
-                console.log('✅ Super admin - bypassing maintenance mode');
-                return next();
-            }
-
-            console.log('⚠️ Maintenance mode active - showing maintenance page');
-
-            const settingsData = await Settings.findAll();
-            const settings = {};
-            settingsData.forEach(s => {
-                settings[s.key] = s.value;
-            });
-
-            return res.status(503).render('pages/maintenance', {
-                title: 'Yapım Aşamasında',
-                settings
-            });
-        }
-
-        next();
     } catch (error) {
         console.error('Maintenance mode check error:', error);
         next();

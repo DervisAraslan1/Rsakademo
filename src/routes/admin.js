@@ -9,11 +9,14 @@ const adminSettingsController = require('../controllers/admin/settingsController
 const adminLogsController = require('../controllers/admin/logsController');
 const adminBlogController = require('../controllers/admin/blogController');
 const { adminAuth, superAdminAuth } = require('../middleware/adminAuth');
-const { uploadMiddleware } = require('../middleware/upload');
+const { uploadMiddleware, handleUploadError } = require('../middleware/upload');
 const loadAdminSettings = require('../middleware/adminSettings');
 const passAdminToLayout = require('../middleware/passAdminToLayout');
 const contactController = require('../controllers/contactController');
 const adminReferenceController = require('../controllers/admin/referenceController');
+const backupController = require('../controllers/admin/backupController');
+const accountController = require('../controllers/admin/accountController');
+const { adminLoginLimiter } = require('../middleware/rateLimiter');
 
 // Tüm admin route'larına settings middleware'ini ekle
 router.use(loadAdminSettings);
@@ -21,7 +24,7 @@ router.use(passAdminToLayout);
 
 // Admin login (auth olmadan)
 router.get('/login', adminController.loginPage);
-router.post('/login', adminController.login);
+router.post('/login', adminLoginLimiter, adminController.login);
 router.get('/logout', adminController.logout);
 
 // Admin auth middleware - bundan sonraki tüm route'lar auth gerektirir
@@ -51,7 +54,7 @@ router.get('/categories/:id/delete', adminCategoryController.deleteForm);
 router.post('/categories/:id/delete', adminCategoryController.destroy);
 router.post('/categories/:id/set-parent', adminCategoryController.setParent);
 router.post('/categories/:id/restore', superAdminAuth, adminCategoryController.restore);
-router.post('/categories/update-order', adminAuth, adminCategoryController.updateOrder);
+router.post('/categories/update-order', adminCategoryController.updateOrder);
 
 // Slider Management
 router.get('/sliders', adminSliderController.index);
@@ -78,6 +81,25 @@ router.get('/logs', superAdminAuth, adminLogsController.index);
 router.get('/logs/:id', superAdminAuth, adminLogsController.show);
 router.post('/logs/clear', superAdminAuth, adminLogsController.clear);
 
+// Kendi hesabı (her admin)
+router.post('/account/password', accountController.changePassword);
+router.post('/account/password/dismiss', accountController.dismissPrompt);
+
+// Yedekleme (sadece süper admin)
+router.get('/backups', superAdminAuth, backupController.index);
+router.post('/backups/run', superAdminAuth, backupController.run);
+router.post('/backups/schedule', superAdminAuth, backupController.saveSchedule);
+router.post('/backups/telegram', superAdminAuth, backupController.saveTelegram);
+router.post('/backups/telegram/remove', superAdminAuth, backupController.removeTelegram);
+router.post('/backups/telegram/find-chat', superAdminAuth, backupController.findTelegramChat);
+router.post('/backups/telegram/test', superAdminAuth, backupController.testTelegram);
+router.post('/backups/drive/client', superAdminAuth, backupController.saveDriveClient);
+router.get('/backups/drive/connect', superAdminAuth, backupController.connectDrive);
+router.get('/backups/drive/callback', superAdminAuth, backupController.driveCallback);
+router.post('/backups/drive/disconnect', superAdminAuth, backupController.disconnectDrive);
+router.get('/backups/files/:file', superAdminAuth, backupController.download);
+router.post('/backups/files/:file/delete', superAdminAuth, backupController.destroy);
+
 // Contacts
 router.get('/contacts', contactController.adminList);
 router.get('/contacts/:id', contactController.adminShow);
@@ -101,5 +123,8 @@ router.get('/blogs/:id/edit', adminBlogController.edit);
 router.post('/blogs/:id/update', uploadMiddleware.single('image'), adminBlogController.update);
 router.post('/blogs/:id/delete', adminBlogController.destroy);
 router.post('/blogs/:id/restore', superAdminAuth, adminBlogController.restore);
+
+// Yükleme hataları (boyut, tür) hata sayfası yerine forma uyarıyla dönsün
+router.use(handleUploadError);
 
 module.exports = router;

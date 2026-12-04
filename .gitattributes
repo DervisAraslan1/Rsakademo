@@ -1,2 +1,4 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Linux sunucuda çalışan dosyalar her zaman LF satır sonuyla
+*.sh text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf

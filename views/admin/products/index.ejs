@@ -47,7 +47,8 @@
                productImage = settings.default_product_image;
              }
           %>
-          <img src="<%= productImage %>" alt="<%= product.name %>" class="product-thumb">
+          <%# Görsel sadece DataTables o satırı çizince yüklenir (layout drawCallback); yoksa 796 görsel birden iniyordu %>
+          <img data-src="<%= productImage %>" alt="<%= product.name %>" class="product-thumb" decoding="async" width="60" height="60">
         </td>
         <td>
           <strong><%= product.name %></strong>

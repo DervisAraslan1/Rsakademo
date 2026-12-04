@@ -1,5 +1,6 @@
 // src/controllers/indexController.js - Ana sayfa controller
-const { Product, Category, Settings, sequelize } = require('../models');
+const { Product, Category, Settings, sequelize, Blog } = require('../models');
+const { getSettings } = require('../utils/settings');
 const { Op } = require('sequelize');
 
 const indexController = {
@@ -41,11 +42,7 @@ const indexController = {
             });
 
             // Settings
-            const settingsData = await Settings.findAll();
-            const settings = {};
-            settingsData.forEach(setting => {
-                settings[setting.key] = setting.value;
-            });
+            const settings = await getSettings();
 
             res.render('pages/home', {
                 title: settings.site_title || 'RSAKA',
@@ -81,11 +78,7 @@ const indexController = {
             });
 
             // Settings
-            const settingsData = await Settings.findAll();
-            const settings = {};
-            settingsData.forEach(setting => {
-                settings[setting.key] = setting.value;
-            });
+            const settings = await getSettings();
 
             res.render('pages/about', {
                 layout: false,
@@ -109,7 +102,7 @@ const indexController = {
     contact: async (req, res) => {
         try {
             const contactInfo = {
-                email: await Settings.getSetting('contact_email', 'info@mobilyadunyasi.com'),
+                email: await Settings.getSetting('contact_email', ''),
                 phone: await Settings.getSetting('contact_phone', '+90 532 123 45 67'),
                 address: await Settings.getSetting('contact_address', 'İstanbul, Türkiye')
             };
@@ -127,42 +120,45 @@ const indexController = {
         }
     },
 
-    // İletişim form submit
-    contactPost: async (req, res) => {
-        try {
-            const { name, email, phone, message } = req.body;
-
-            // TODO: Email gönderme işlemi burada olacak
-            console.log('Contact form:', { name, email, phone, message });
-
-            res.json({
-                success: true,
-                message: 'Mesajınız başarıyla gönderildi. En kısa sürede size dönüş yapacağız.'
-            });
-        } catch (error) {
-            console.error('Contact form error:', error);
-            res.status(500).json({
-                success: false,
-                message: 'Mesaj gönderilirken hata oluştu.'
-            });
-        }
-    },
 
     // SEO - Sitemap
     sitemap: async (req, res) => {
         try {
-            const products = await Product.findAll({
-                where: { visible: 1 },
-                attributes: ['slug', 'updatedAt']
-            });
+            // Şablon dosyası yoktu (sayfa 500 veriyordu); XML burada üretiliyor
+            const base = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+            const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const day = d => (d ? new Date(d).toISOString().slice(0, 10) : null);
 
-            const categories = await Category.findAll({
-                where: { visible: 1 },
-                attributes: ['slug', 'updatedAt']
-            });
+            const [products, categories, blogs] = await Promise.all([
+                Product.findAll({ where: { visible: 1, active: 1 }, attributes: ['slug', 'updatedAt'] }),
+                Category.findAll({ where: { visible: 1 }, attributes: ['slug', 'updatedAt'] }),
+                Blog.findAll({ where: { visible: 1, active: 1 }, attributes: ['slug', 'updatedAt'] })
+            ]);
 
-            res.set('Content-Type', 'text/xml');
-            res.render('sitemap', { products, categories });
+            const urls = [
+                { loc: '/', priority: '1.0' },
+                { loc: '/products', priority: '0.9' },
+                { loc: '/references', priority: '0.6' },
+                { loc: '/blog', priority: '0.6' },
+                { loc: '/about', priority: '0.5' },
+                { loc: '/contact', priority: '0.5' },
+                ...categories.map(c => ({ loc: `/categories/${c.slug}`, lastmod: day(c.updatedAt), priority: '0.8' })),
+                ...products.map(p => ({ loc: `/products/${p.slug}`, lastmod: day(p.updatedAt), priority: '0.7' })),
+                ...blogs.map(b => ({ loc: `/blog/${b.slug}`, lastmod: day(b.updatedAt), priority: '0.5' }))
+            ];
+
+            const body = urls.map(u =>
+                `  <url><loc>${esc(base + u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority}</priority></url>`
+            ).join(`
+`);
+
+            res.type('application/xml').send(
+                `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${body}
+</urlset>
+`
+            );
         } catch (error) {
             console.error('Sitemap error:', error);
             res.status(500).send('Sitemap oluşturulamadı');
@@ -200,11 +196,7 @@ Sitemap: ${process.env.APP_URL}/sitemap.xml`);
             });
 
             // Settings
-            const settingsData = await Settings.findAll();
-            const settings = {};
-            settingsData.forEach(s => {
-                settings[s.key] = s.value;
-            });
+            const settings = await getSettings();
 
             res.render('pages/favorites', {
                 pageTitle: 'Favorilerim',

@@ -1,5 +1,8 @@
 // src/controllers/admin/productController.js
 const path = require('path');
+const { makeSlug } = require('../../utils/slug');
+const { getSettings } = require('../../utils/settings');
+const { getUploadsRoot } = require('../../middleware/upload');
 const fs = require('fs');
 const { Product, Category, Logs, Settings } = require('../../models');
 const { Op } = require('sequelize');
@@ -8,9 +11,8 @@ const adminProductController = {
     // Ürün listesi
     index: async (req, res) => {
         try {
-            const page = parseInt(req.query.page) || 1;
-            const limit = 20;
-            const offset = (page - 1) * limit;
+            // Sayfalama tarayıcıda DataTables ile yapılıyor (arama/sıralama tüm ürünlerde çalışsın diye
+            // hepsi gönderiliyor); görseller loading="lazy" ile sadece görünen sayfa için iniyor.
             const search = req.query.search || '';
             const showDeleted = req.query.showDeleted === '1'; // ✅ Ekle
 
@@ -33,12 +35,8 @@ const adminProductController = {
                     as: 'categories',
                     required: false
                 }],
-                limit,
-                offset,
                 order: [['createdAt', 'DESC']]
             });
-
-            const totalPages = Math.ceil(count / limit);
 
             const parsedProducts = products.map(product => {
                 const productData = product.toJSON();
@@ -72,11 +70,7 @@ const adminProductController = {
                 error = errors[req.query.error] || 'Bir hata oluştu';
             }
 
-            const settingsArray = await Settings.findAll();
-            const settings = {};
-            settingsArray.forEach(setting => {
-                settings[setting.key] = setting.value;
-            });
+            const settings = await getSettings();
 
             res.render('admin/products/index', {
                 title: 'Ürün Yönetimi',
@@ -85,12 +79,6 @@ const adminProductController = {
                 products: parsedProducts,
                 search,
                 showDeleted, // ✅ Ekle
-                pagination: {
-                    currentPage: page,
-                    totalPages,
-                    hasNext: page < totalPages,
-                    hasPrev: page > 1
-                },
                 success,
                 error,
                 settings,
@@ -181,7 +169,6 @@ const adminProductController = {
             const productData = product.toJSON();
             productData.images = images; // ✅ Temizlenmiş images
 
-            console.log('Cleaned product images:', images); // Debug
 
             res.render('admin/products/edit', {
                 title: `Ürün Düzenle - ${product.name}`,
@@ -208,16 +195,7 @@ const adminProductController = {
             const { name, description, width, height, depth, categories, active } = req.body;
 
             // Slug oluştur
-            let slug = name.toLowerCase()
-                .replace(/ş/g, 's')
-                .replace(/ğ/g, 'g')
-                .replace(/ü/g, 'u')
-                .replace(/ö/g, 'o')
-                .replace(/ı/g, 'i')
-                .replace(/ç/g, 'c')
-                .replace(/[^a-z0-9]/g, '-')
-                .replace(/-+/g, '-')
-                .replace(/^-|-$/g, '');
+            let slug = makeSlug(name);
 
             // Slug kontrolü
             const existingProduct = await Product.findOne({
@@ -298,16 +276,7 @@ const adminProductController = {
             const oldValues = product.toJSON();
 
             // Slug güncelle
-            let slug = name.toLowerCase()
-                .replace(/ş/g, 's')
-                .replace(/ğ/g, 'g')
-                .replace(/ü/g, 'u')
-                .replace(/ö/g, 'o')
-                .replace(/ı/g, 'i')
-                .replace(/ç/g, 'c')
-                .replace(/[^a-z0-9]/g, '-')
-                .replace(/-+/g, '-')
-                .replace(/^-|-$/g, '');
+            let slug = makeSlug(name);
 
             // Slug kontrolü
             const existingProduct = await Product.findOne({
@@ -351,23 +320,31 @@ const adminProductController = {
             }
 
             // ✅ Silinen resimleri kaldır
+            const parseList = (v) => {
+                try { const a = JSON.parse(v); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; }
+                catch (e) { return []; }
+            };
+
             if (removed_images) {
-                const removedList = JSON.parse(removed_images);
+                // Sadece bu ürüne ait görseller silinebilir; aksi halde '../../.env' gibi yollarla
+                // sunucudan rastgele dosya sildirilebiliyordu
+                const removedList = parseList(removed_images).filter(img => images.includes(img));
                 images = images.filter(img => !removedList.includes(img));
 
-                // Dosyaları fiziksel olarak sil
+                const productsDir = path.join(getUploadsRoot(), 'products');
                 removedList.forEach(imgPath => {
-                    const fullPath = path.join(__dirname, '../../public', imgPath);
+                    if (!imgPath.startsWith('/uploads/products/')) return;
+                    const fullPath = path.join(productsDir, path.basename(imgPath));
                     if (fs.existsSync(fullPath)) {
                         fs.unlinkSync(fullPath);
                     }
                 });
             }
 
-            // ✅ Resim sıralamasını güncelle
+            // ✅ Resim sıralamasını güncelle (listede olmayan mevcut görseller kaybolmasın, sona eklensin)
             if (images_order) {
-                const newOrder = JSON.parse(images_order);
-                images = newOrder.filter(img => images.includes(img));
+                const newOrder = parseList(images_order).filter(img => images.includes(img));
+                images = [...newOrder, ...images.filter(img => !newOrder.includes(img))];
             }
 
             // Yeni resimler varsa ekle
@@ -435,37 +412,9 @@ const adminProductController = {
         }
     },
     // Ürün detayı
-    show: async (req, res) => {
-        try {
-            const product = await Product.findByPk(req.params.id, {
-                include: [{
-                    model: Category,
-                    as: 'categories'
-                }]
-            });
-
-            if (!product) {
-                return res.redirect('/admin/products?error=notfound');
-            }
-
-            res.render('admin/products/show', {
-                title: `Ürün: ${product.name}`,
-                layout: 'admin/layout',
-                currentPage: 'products',
-                product,
-                admin: req.session.admin
-            });
-
-        } catch (error) {
-            console.error('Admin product show error:', error);
-            res.status(500).render('admin/error', {
-                title: 'Hata',
-                layout: 'admin/layout',
-                currentPage: 'products',
-                message: 'Ürün detayı yüklenirken hata oluştu',
-                admin: req.session.admin
-            });
-        }
+    show: (req, res) => {
+        // Ayrı bir detay görünümü hiç yazılmamış; düzenleme sayfası tüm bilgiyi gösteriyor
+        res.redirect(`/admin/products/${encodeURIComponent(req.params.id)}/edit`);
     },
     restore: async (req, res) => {
         try {

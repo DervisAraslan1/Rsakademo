@@ -1,0 +1,20 @@
+<%
+  const _title = (typeof title !== 'undefined' && title) ? title : 'Hata';
+  const _message = (typeof message !== 'undefined' && message) ? message : 'Beklenmeyen bir hata oluştu.';
+%>
+<div class="content-header">
+    <h2 class="content-title">
+        <i class="fas fa-exclamation-triangle"></i>
+        <%= _title %>
+    </h2>
+    <a href="/admin" class="btn-furniture" style="background: #6c757d; color: white;">
+        <i class="fas fa-arrow-left"></i>
+        Panele Dön
+    </a>
+</div>
+
+<div class="card" style="border: 2px solid rgba(139, 69, 19, 0.1); border-radius: 10px;">
+    <div class="card-body" style="background: rgba(247, 243, 233, 0.5); padding: 32px;">
+        <p style="font-size: 16px; margin: 0;"><%= _message %></p>
+    </div>
+</div>
