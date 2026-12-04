@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MCC Exclusive'i VoidPanel sunucusuna kurar ya da günceller (aynı komut).
-#   Kullanım: ./deploy/sunucu-kur.sh [alan-adı]        (varsayılan: mcc.voidsoft.com.tr)
+#   Kullanım: ./deploy/sunucu-kur.sh [alan-adı]        (varsayılan: mccexclusive.com)
 #   SSH hedefi SSH_HOST ile değiştirilebilir (varsayılan: voidsoft, ~/.ssh/config'teki kayıt).
 #
 # Sunucuda kurulan yapı:
@@ -14,7 +14,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-HOST="${1:-mcc.voidsoft.com.tr}"
+HOST="${1:-mccexclusive.com}"
 SSH_HOST="${SSH_HOST:-voidsoft}"
 if [[ ! "$HOST" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]]; then
   echo "geçersiz alan adı: $HOST" >&2; exit 1
